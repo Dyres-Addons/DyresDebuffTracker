@@ -789,4 +789,4 @@ character knows, at its best rank; none for a spell it does not know.
   spells' unchecked IDs and durations).
 - tests/run.lua: the Lua 5.1 mock suite. Run it from this folder:
   `../WarlockToolsForever/.tools/luarocks-3.13.0-win32/win32/lua5.1/bin/lua5.1.exe tests/run.lua`.
-- LICENSE: MIT, 2026 John Bedworth.
+- LICENSE: MIT, 2026 Dyre.

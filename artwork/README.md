@@ -96,5 +96,5 @@ change or overwrite it.
 running into Threat Plates' target-of-target text ("DIESJuk'taz ]"), fixed in
 Dyre's Toolkit 2.4.0. Take that shot again with 2.4.0 before using it.
 
-This artwork is covered by the MIT License. Copyright (c) 2026 John Bedworth.
+This artwork is covered by the MIT License. Copyright (c) 2026 Dyre.
 It never enters the runtime package (except the Textures above).

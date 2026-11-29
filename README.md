@@ -243,5 +243,5 @@ development on Ko-fi: https://ko-fi.com/dyre_janelle
 
 ## License
 
-MIT License, Copyright (c) 2026 John Bedworth. The logo and icon are
+MIT License, Copyright (c) 2026 Dyre. The logo and icon are
 original art under the same license.
