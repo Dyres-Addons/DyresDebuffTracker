@@ -30,8 +30,8 @@ What is tested in game, and what is not (keep the description to this):
 | Author shown | Dyre, set through the CurseForge account's username |
 | License | MIT License |
 | Logo | artwork/dyres-debuff-tracker-logo.png (1024 x 1024); artwork/dyres-debuff-tracker-logo-512.png if a smaller square is wanted |
-| Source | https://github.com/jbedworth/DyresDebuffTracker |
-| Issues | https://github.com/jbedworth/DyresDebuffTracker/issues |
+| Source | https://github.com/Dyres-Addons/DyresDebuffTracker |
+| Issues | https://github.com/Dyres-Addons/DyresDebuffTracker/issues |
 | Donation | Ko-fi, https://ko-fi.com/dyre_janelle (the project's Donation field) |
 | Relations | Required dependency: Dyre's Toolkit (`dyres-toolkit`), 2.9.1 or later. The TOC lists it as `## OptionalDeps` (family rule), so the AddOn loads without it and says once what to install. Each upload sets it; the project's Default Relations should list it too. Dyre's Sounds is optional (only the Mage's Winter's Chill chime uses it); uploads do not list it. |
 | Game versions | WoW: Forever (1.60.1) and Classic Era (1.15.9); each upload sets both (scripts/publish_curseforge.py). |
@@ -126,9 +126,9 @@ Dyre's Debuff Tracker needs Dyre's Toolkit 2.9.1 or later, and the CurseForge ap
 ### Compatibility
 WoW Classic Era and Anniversary, and WoW: Forever. On WoW: Forever the game hides DoT damage from AddOns, so the damage to come there is an estimate.
 
-Let me know what you think! You can also report a bug at https://github.com/jbedworth/DyresDebuffTracker/issues.
+Let me know what you think! You can also report a bug at https://github.com/Dyres-Addons/DyresDebuffTracker/issues.
 
 Dyre's AddOns are free. If you enjoy them, you can support them on Ko-fi: https://ko-fi.com/dyre_janelle
 
-Source (MIT): https://github.com/jbedworth/DyresDebuffTracker
+Source (MIT): https://github.com/Dyres-Addons/DyresDebuffTracker
 ```
