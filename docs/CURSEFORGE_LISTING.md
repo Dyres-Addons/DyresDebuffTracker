@@ -128,7 +128,9 @@ WoW Classic Era and Anniversary, and WoW: Forever. On WoW: Forever the game hide
 
 Let me know what you think! You can also report a bug at https://github.com/Dyres-Addons/DyresDebuffTracker/issues.
 
-Dyre's AddOns are free. If you enjoy them, you can support them on Ko-fi: https://ko-fi.com/dyre_janelle
+Dyre's AddOns are free. If you enjoy them, you can support them on Ko-fi:
+
+[![Buy Me a Coffee at ko-fi.com](https://raw.githubusercontent.com/Dyres-Addons/DyresToolkit/main/artwork/kofi-button.png)](https://ko-fi.com/dyre_janelle)
 
 Source (MIT): https://github.com/Dyres-Addons/DyresDebuffTracker
 ```
