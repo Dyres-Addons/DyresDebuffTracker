@@ -99,7 +99,7 @@ DDT.NAME_POSITIONS = {compact = {"left", "right", "above", "below"}, bars = {"ab
 DDT.DEFAULT_NAME_POSITION = {compact = "left", bars = "above"}
 DDT.HEALTH_TEXTS = {"none", "number", "percent", "both"}
 DDT.FILLS = {"stripes", "solid", "bar"}
--- Where DIES goes (John, 2026-11-09), apart for the target and focus frames
+-- Where DIES goes (Dyre, 2026-11-09), apart for the target and focus frames
 -- and for nameplates: Auto is the Toolkit's choice; X and Y move it, in
 -- pixels, right and up positive.
 DDT.DIES_PLACES = {{"auto", "Auto"}, {"left", "Left of the bar"}, {"right", "Right of the bar"},
@@ -114,7 +114,7 @@ DDT.PREDICT_COLORS = {
     {key = "green", label = "Green", color = {0.25, 0.9, 0.3}},
 }
 DDT.PANELS = {"target", "focus", "list"}
--- Each DoT panel's grow direction (John, 2026-11-14: "for each frame
+-- Each DoT panel's grow direction (Dyre, 2026-11-14: "for each frame
 -- (Target, Focus, Other) ... whether the DoTs should grow up or down from
 -- the origin"): the Toolkit's TRACKER_GROW values, read from dots.grow.
 DDT.GROW = {"down", "up"}
@@ -123,7 +123,7 @@ DDT.GROW = {"down", "up"}
 DDT.OUTLINE_WIDTH = {min = 0, max = 20, default = 3}
 DDT.CONTROL_SCALE = {min = 50, max = 150, step = 5, default = 100}
 -- The crowd-control bar's look (MTF's Polymorph bar settings, moved here for
--- every class; John: "Yes, move it"). The defaults draw the Toolkit's own
+-- every class; Dyre: "Yes, move it"). The defaults draw the Toolkit's own
 -- look (200 wide, a 16 px bar, the name line at 100%), so nothing changes
 -- until you move a slider.
 DDT.CONTROL_LOOK = {
@@ -141,7 +141,7 @@ local function Stepped(value, spec)
     value = math.floor(value / spec.step + 0.5) * spec.step
     return math.max(spec.min, math.min(spec.max, value))
 end
--- "Tracker size" (John, 2026-11-14: "increasing or decreasing by up to 25%"):
+-- "Tracker size" (Dyre, 2026-11-14: "increasing or decreasing by up to 25%"):
 -- one percent for both themes. Bars: the bar width; Compact: the icon size.
 -- The name width and the text scale stay. The Toolkit reads the sizes.
 DDT.TRACKER_SIZE = {min = 75, max = 125, step = 5, default = 100}
@@ -270,7 +270,7 @@ local function Text(value, default)
 end
 
 -- The default group message for a crowd-control spell: its name, the mob,
--- and the marker. No AddOn name (John, 2026-11-28: a WTF player uninstalled
+-- and the marker. No AddOn name (Dyre, 2026-11-28: a WTF player uninstalled
 -- over messages that "advertised the addon every time I used certain
 -- spells"; "Yes, use them").
 function DDT.DefaultAnnounceText(spell)
@@ -365,26 +365,26 @@ function DDT.SanitizeDB(db, classData)
         plateDotsOffset = Whole(dots.plateDotsOffset, 0, 120, 50),
         plateDotsOpacity = Whole(dots.plateDotsOpacity, 10, 100, 100),
         trackerSize = dots.trackerSize, grow = {},
-        -- Toolkit TRACKER_HIDE_EMPTY (treadpool, 2026-11-17; John: "Yes, build it").
+        -- Toolkit TRACKER_HIDE_EMPTY (treadpool, 2026-11-17; Dyre: "Yes, build it").
         hideEmpty = Bool(dots.hideEmpty, false),
-        -- Toolkit TRACKER_PANELS (a player, 2026-11-19; John: "a 3 panels
+        -- Toolkit TRACKER_PANELS (a player, 2026-11-19; Dyre: "a 3 panels
         -- toggle show/off, default to show"): only false hides a panel.
         show = {},
         -- GitHub issue 1 (a player, 2026-11-20: "I'd like to hide all of that
-        -- and only show the debuff bars"; John: "Build parts 1 and 2"): the
+        -- and only show the debuff bars"; Dyre: "Build parts 1 and 2"): the
         -- outline width (Toolkit TRACKER_OUTLINE) and the rows' background and
         -- border (Toolkit TRACKER_FRAME; only false hides them).
         outlineWidth = Whole(dots.outlineWidth, DDT.OUTLINE_WIDTH.min, DDT.OUTLINE_WIDTH.max,
             DDT.OUTLINE_WIDTH.default),
         frame = dots.frame ~= false,
-        -- Warlock Tools Forever's tracker settings, moved here (John, via the lead,
+        -- Warlock Tools Forever's tracker settings, moved here (Dyre, via the lead,
         -- 2026-11-20: "Users of WTF should manage their DoT tracking features
         -- in DDT ... This includes DoT Colors, tracker panels, etc."): each
         -- slot's and panel's color, and the Warlock's smart curse.
         colors = {}, panelColors = {},
         curseMode = Choice(dots.curseMode, DDT.CURSE_MODES, "last"),
         curseMarker = dots.curseMarker ~= false,
-        -- "! Curse" has its own switch (John, 2026-11-27: "Keep ! Curse
+        -- "! Curse" has its own switch (Dyre, 2026-11-27: "Keep ! Curse
         -- separate"): before, it followed control.macros, so a save without
         -- it starts from that.
         curseMacro = Bool(dots.curseMacro, not (type(db.control) == "table" and db.control.macros == false)),
@@ -392,7 +392,7 @@ function DDT.SanitizeDB(db, classData)
     if clean.trackerSize ~= false then
         DDT.ApplyTrackerSize(clean)
     end
-    -- Each panel's own settings (the Toolkit's TRACKER_PANEL_OPTIONS; John,
+    -- Each panel's own settings (the Toolkit's TRACKER_PANEL_OPTIONS; Dyre,
     -- 2026-11-21: "each needs it's own config (size, border width, etc.)").
     -- Without saved panels (older saves, a WTF import, an older profile),
     -- the tracker-wide values above are each panel's starting values, once.
@@ -500,9 +500,9 @@ end
 -- A class Tools AddOn's settings, copied once -------------------------------
 
 -- DDT is the one home of the Warlock's DoT tracker, damage to come, and
--- crowd-control bar (John, via the lead, 2026-11-20: "Users of WTF should
+-- crowd-control bar (Dyre, via the lead, 2026-11-20: "Users of WTF should
 -- manage their DoT tracking features in DDT"; "Yes, full move") and of the
--- Mage's Polymorph bar (John: "Yes, move it"). WTF 1.11.0 and MTF 1.6.0 stop
+-- Mage's Polymorph bar (Dyre: "Yes, move it"). WTF 1.11.0 and MTF 1.6.0 stop
 -- claiming them; each keeps its old keys as the last older version saved
 -- them (never deleted). Their per-character saved variables are read once
 -- and never written.
@@ -741,7 +741,7 @@ function DDT.ImportChillChime(db, class)
     return true
 end
 
--- The smart curse's key, from WTF's binding to DDT's (lead, from John): while
+-- The smart curse's key, from WTF's binding to DDT's (lead, from Dyre): while
 -- WTF's binding has a key and DDT's none, out of combat only. WTF 1.10.x
 -- still defines its binding, so this runs at the first login with this DDT,
 -- before WTF 1.11.0 removes it. Each login until DDT's has a key.

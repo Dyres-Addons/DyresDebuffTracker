@@ -1,6 +1,6 @@
 # Verification and test plan
 
-How Dyre's Debuff Tracker is checked: the automated suites, and what John
+How Dyre's Debuff Tracker is checked: the automated suites, and what Dyre
 checks in the client. Mock tests do not prove in-client behavior.
 
 ## Automated checks
@@ -63,7 +63,7 @@ LibClassicDurations' classAbilities.lua (Era) for the debuff IDs.
 
 First: after you install, **restart the game client** (quit and start it).
 `/reload` does not load new TGA files (ChillArc.tga, ChillArcFill.tga; DDT
-1.7.0 replaces the 1.6.0 balls with a five-segment ice arc, John,
+1.7.0 replaces the 1.6.0 balls with a five-segment ice arc, Dyre,
 2026-11-23).
 The IDs come from web sources (Frost.lua names them; none checked in the
 client yet): Wowhead `forever/spell=11180` (the talent; its proc triggers
@@ -105,7 +105,7 @@ Magic), and warcraft.wiki.gg "Winter's Chill" (5 stacks).
 
 ## In-client checks: the Winter's Chill talent gate (Mage, both clients)
 
-The arc and the chime work only while you know the talent (John,
+The arc and the chime work only while you know the talent (Dyre,
 2026-11-23: "make sure this only shows if the player has the talent for
 it"). IDs: 11180 (rank 1; TalentsForeverBook Data.lua and classicdb.ch) and
 28592-28595 (ranks 2-5, classicdb.ch, Classic Era); on Forever only 11180 is
@@ -158,7 +158,7 @@ Procs.lua through 1.13.2), moved here.
 ## In-client checks: Winter's Chill stack chime (Mage, WoW: Forever)
 
 Needs Dyre's Sounds. The game plays the notes: `C_UnitAuras.AddAuraSound`
-on unitToken "target", ID 12579 (John, via the lead, 2026-11-23: "A: one
+on unitToken "target", ID 12579 (Dyre, via the lead, 2026-11-23: "A: one
 fixed note"). Not yet seen in client.
 
 - [ ] `/ddt debug`: the `chime` line shows `chime aura on=true
@@ -234,7 +234,7 @@ rank), warcraft.wiki.gg "Demonic Brand", and warcraftmaps.com
 
 ## In-client checks: settings sections in WTF and MTF (Toolkit 2.17.0)
 
-John, 2026-11-26: a class AddOn "should surface every setting in the
+Dyre, 2026-11-26: a class AddOn "should surface every setting in the
 wrapped addon's settings, and just pass-through the setting to the wrapped
 addon". DDT registers "tracker", "dots", and "control" at ADDON_LOADED;
 WTF draws all three, MTF draws "control" (its Polymorph page).
@@ -494,7 +494,7 @@ checked. One rank each is enough when the ranks share a duration:
   point (it errs low). `/ddt debug` says "points N" or "points unknown".
 - Late starts on Forever: Serpent Sting, Fireball, Pyroblast, and Frostfire
   Bolt keep their DoT after a long flight (not dropped as missed ticks).
-  - Serpent Sting: John, 2026-11-14, Forever, his Hunter: "I can report that
+  - Serpent Sting: Dyre, 2026-11-14, Forever, his Hunter: "I can report that
     DDT is working for Hunter's Serpent Sting". The ID, duration, and
     prediction amount are not noted as checked one by one.
 - Immolation Trap: on Forever no damage to come from the trap (no mob at

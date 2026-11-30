@@ -574,7 +574,7 @@ test("every new class gets the engines its table has, at priority 5, with its ma
         if row[5] then
             equal(toolkit.KindOwner("control:" .. class), "DyresDebuffTracker", class)
             local focus, want = ddt.controlTracker.focusBox, row[6]
-            -- Hamstring came after the tests/toolkit copy (Toolkit, John 2026-11-17).
+            -- Hamstring came after the tests/toolkit copy (Toolkit, Dyre 2026-11-17).
             if want == "hamstring" and not HasControl(ddt.classData, "hamstring") then want = nil end
             equal(focus and focus.key, want, class .. " Focus box")
             equal(state.named.DyresDebuffTrackerControlFocus ~= nil, want ~= nil, class .. " Focus box frame")
@@ -596,7 +596,7 @@ test("every new class gets the engines its table has, at priority 5, with its ma
     end
 end)
 
--- John, 2026-11-17: "add Warrior Hamstring to CC abilities that can be on
+-- Dyre, 2026-11-17: "add Warrior Hamstring to CC abilities that can be on
 -- more than one mob, as well as Druid roots".
 test("Hamstring and Entangling Roots on two mobs give two crowd-control bars", function()
     for _, case in ipairs({
@@ -636,10 +636,10 @@ test("Hamstring and Entangling Roots on two mobs give two crowd-control bars", f
     end
 end)
 
--- John, DDT 1.8.1 on Forever (2026-11-27): "no matter how many different mobs
+-- Dyre, DDT 1.8.1 on Forever (2026-11-27): "no matter how many different mobs
 -- I fear, the timer says the same number", and "when the mob runs out of
 -- range (inevitable), it just shows the mobs name, loses all info about the
--- mob". Fear is on several mobs at once (John: "It's always multi-cast"); it
+-- mob". Fear is on several mobs at once (Dyre: "It's always multi-cast"); it
 -- counts down from the cast (Dyre's Toolkit 2.18.2); DDT turns the countdown
 -- on for every class.
 test("a Warlock's Fear: a row per feared mob, and a mob out of range counts down", function()
@@ -752,7 +752,7 @@ test("the saved settings are repaired: bad values give the defaults, good ones s
     equal(db.macrosOwned.bad, nil)
 end)
 
--- John, 2026-11-28: no AddOn name in any default message (a WTF player
+-- Dyre, 2026-11-28: no AddOn name in any default message (a WTF player
 -- uninstalled over messages that "advertised the addon"; "Yes, use them").
 test("group messages: no AddOn name in any default; old defaults with a credit become the new ones", function()
     local state = fixture()
@@ -793,7 +793,7 @@ test("group messages: no AddOn name in any default; old defaults with a credit b
     end
 end)
 
--- John, 2026-11-14: "a 'Tracker size' slider ... increasing or decreasing by up to 25%".
+-- Dyre, 2026-11-14: "a 'Tracker size' slider ... increasing or decreasing by up to 25%".
 test("Tracker size: one percent, 75 to 125, sets the bar width and the compact icon size", function()
     local state = fixture({oldPanels = true})
     local db, setting = state.ddt.db, state.settings.DDT_DOTS_TRACKER_SIZE
@@ -840,7 +840,7 @@ test("Tracker size: one percent, 75 to 125, sets the bar width and the compact i
     end
 end)
 
--- John, 2026-11-14: "for each frame (Target, Focus, Other) ... whether the
+-- Dyre, 2026-11-14: "for each frame (Target, Focus, Other) ... whether the
 -- DoTs should grow up or down from the origin".
 test("Grow: Down or Up per DoT panel, repaired, rebuilt, and shown only with a Toolkit that has it", function()
     local realGrow
@@ -890,7 +890,7 @@ test("Grow: Down or Up per DoT panel, repaired, rebuilt, and shown only with a T
 end)
 
 -- treadpool, a player, 2026-11-17: "Would be cleaner if it only showed the
--- DoTs that are actively ticking"; John: "Yes, build it".
+-- DoTs that are actively ticking"; Dyre: "Yes, build it".
 test("Hide empty DoT slots: a checkbox only with the Toolkit's flag, repaired, rebuilt, in the profile", function()
     local realFlag
     local function WithFlag(state)
@@ -937,7 +937,7 @@ test("Hide empty DoT slots: a checkbox only with the Toolkit's flag, repaired, r
 end)
 
 -- A player, 2026-11-19: "Is there a way to disable the target dot window or
--- hide it?"; John: "a 3 panels toggle show/off, default to show".
+-- hide it?"; Dyre: "a 3 panels toggle show/off, default to show".
 test("Panel switches: three checkboxes only with the Toolkit's TRACKER_PANELS, repaired, live, in the profile", function()
     local realFlag
     local function WithFlag(state)
@@ -1003,7 +1003,7 @@ end)
 
 -- GitHub issue 1 (a player, 2026-11-20: "When a target is selected, a frame
 -- appears with a purple border. I'd like to hide all of that and only show
--- the debuff bars."; John: "Build parts 1 and 2").
+-- the debuff bars."; Dyre: "Build parts 1 and 2").
 test("Panel frame and outline: a checkbox with TRACKER_FRAME, a slider with TRACKER_OUTLINE, repaired, live, in the profile", function()
     local function WithFlag(state)
         state.toolkit.TRACKER_FRAME = true
@@ -1060,7 +1060,7 @@ test("Panel frame and outline: a checkbox with TRACKER_FRAME, a slider with TRAC
     equal(old.ddt.db.dots.frame, true, "still saved and repaired")
 end)
 
--- DDT is the one home for the Warlock's DoTs (John, via the lead, 2026-11-20:
+-- DDT is the one home for the Warlock's DoTs (Dyre, via the lead, 2026-11-20:
 -- "Users of WTF should manage their DoT tracking features in DDT ... This
 -- includes DoT Colors, tracker panels, etc."; "Yes, full move").
 test("WTF parity: every WTF tracker and prediction setting has a DDT row", function()
@@ -1196,7 +1196,7 @@ test("WTF parity: colors, order, sizes, panels, and nameplate dots apply and are
     equal(bad.curseMarker, true)
 end)
 
--- John, 2026-11-21: "The panel settings need to be organized by the panel
+-- Dyre, 2026-11-21: "The panel settings need to be organized by the panel
 -- they control, and each needs it's own config (size, border width, etc.) In
 -- the "Panels" section, with a sub-section heading for Target, Focus, and
 -- Other"; "The show mob health checkbox, and text config ... are missing
@@ -1351,7 +1351,7 @@ test("WTF parity: the smart curse slot, its key binding button, and \"! Curse\" 
         assert(macro, "\"! Curse\" written")
         contains(macro.body, "Curse of Weakness")
         equal(ddt.db.macrosOwned["! Curse"], true, "kept per character")
-        -- Its own switch (John, 2026-11-27: "Keep ! Curse separate"): crowd
+        -- Its own switch (Dyre, 2026-11-27: "Keep ! Curse separate"): crowd
         -- control's switches leave it; "Keep the ! Curse macro" off deletes it.
         local function HasCurse()
             for _, each in ipairs(state.macros) do
@@ -1716,7 +1716,7 @@ test("handover: DDT steps aside for a WTF that claims, in either load order, and
     equal(next.ddt.PRIORITY, 5, "DDT keeps priority 5")
 end)
 
--- Dyre's Toolkit Profile (Toolkit 2.10.0; John, 2026-11-17: "one place to go
+-- Dyre's Toolkit Profile (Toolkit 2.10.0; Dyre, 2026-11-17: "one place to go
 -- to persist your profile").
 local function Same(a, b, path)
     path = path or "settings"
@@ -1835,7 +1835,7 @@ test("profile: export and import round trip; a bad line or a failing part change
     equal(ns.profile:CopyFrom(state.toolkit.PROFILE_DEFAULTS), nil)
 end)
 
--- The Mage's frozen and chilled arcs (John, 2026-11-18).
+-- The Mage's frozen and chilled arcs (Dyre, 2026-11-18).
 local MAGE = {class = "MAGE", className = "Mage", book = {{118, "Polymorph"}, {133, "Fireball"}},
     talents = {[11180] = true}}
 
@@ -2062,7 +2062,7 @@ test("frozen and chilled arcs: events only, and no AddOn code reads an aura", fu
     equal(text:find("UnitDebuff(", 1, true), nil)
 end)
 
--- The Warlock's Demonic Brand pentagram (John, via the lead, 2026-11-21:
+-- The Warlock's Demonic Brand pentagram (Dyre, via the lead, 2026-11-21:
 -- "Demonic Brand (for Demonology Warlocks): we need to add it. It's a debuff
 -- on your current target"; then "Make it a glowing red pentagram that renders
 -- above the nameplate, and make it so the size and height can be adjusted").
@@ -2320,7 +2320,7 @@ test("Demonic Brand pentagram: Show, Size, Height, and Reset apply at once; the 
     equal(db.frost.size, 100)
 end)
 
--- The lead, 2026-11-21: John's Warlock cannot apply Demonic Brand, so a
+-- The lead, 2026-11-21: Dyre's Warlock cannot apply Demonic Brand, so a
 -- "Preview" button (and /ddt preview brand) shows the pentagram on the
 -- target's nameplate with no debuff, to tune Size and Height live.
 test("Demonic Brand preview: on the target's plate with no debuff, live, and it ends as it should", function()
@@ -2400,7 +2400,7 @@ test("Demonic Brand preview: on the target's plate with no debuff, live, and it 
     contains(era.messages[#era.messages], "/ddt preview brand")
 end)
 
--- John, 2026-11-21: "set notches on the sliders default values". Every
+-- Dyre, 2026-11-21: "set notches on the sliders default values". Every
 -- slider gets the Toolkit's gold default mark (AddDefaultTick) at its real
 -- default, inside its real range: each page, both panel layouts, the Mage's
 -- arcs, the Warlock's Brand.
@@ -2443,7 +2443,7 @@ test("Default marks: every slider gets the gold mark at its own default", functi
     assert(count >= 30, "sliders checked: " .. count)
 end)
 
--- The Mage's Winter's Chill balls (John, 2026-11-22: "add a similar halo
+-- The Mage's Winter's Chill balls (Dyre, 2026-11-22: "add a similar halo
 -- above the nameplate (we do for chilled/frozen) with up to 5 cells (one per
 -- charge) (like a rogue/druid combo-point counter)"; then: "blue frostballs
 -- that turn white as the stack builds").
@@ -2824,7 +2824,7 @@ test("/ddt: settings, reset, debug, reset_focus; never in combat for the panel (
     equal(state.said("/ddt opens the settings"), true)
 end)
 
--- The Mage's Winter's Chill stack chime (John, 2026-11-22, via the lead: "2,
+-- The Mage's Winter's Chill stack chime (Dyre, 2026-11-22, via the lead: "2,
 -- remove it, build it right in DDT"; Dyre's Buff Reminders 1.13.3 removes its own).
 local CLEU = "COMBAT_LOG_EVENT_UNFILTERED"
 
@@ -2892,7 +2892,7 @@ test("Winter's Chill chime on Classic Era: one note per stack of your own, risin
     Log(state, "SPELL_AURA_APPLIED", "Player-1", 116, "Frostbolt")
     Log(state, "SPELL_AURA_APPLIED_DOSE", "Player-1", 12579, "Winter's Chill", "x")
     equal(#state.played, 0, "no note")
-    -- Only your target (John, 2026-11-23): another mob, or no target, plays nothing.
+    -- Only your target (Dyre, 2026-11-23): another mob, or no target, plays nothing.
     state.dest = "Creature-0-2"
     Log(state, "SPELL_AURA_APPLIED", "Player-1", 12579, "Winter's Chill")
     Log(state, "SPELL_AURA_APPLIED_DOSE", "Player-1", 12579, "Winter's Chill", 5)
@@ -3095,7 +3095,7 @@ test("Winter's Chill chime on WoW: Forever: older Dyre's Sounds, none, an old Dy
     equal(AuraRegistered(warlock), "")
 end)
 
--- John, 2026-11-28, on WoW: Forever: switching to a profile gave
+-- Dyre, 2026-11-28, on WoW: Forever: switching to a profile gave
 -- "tried to call the protected function 'Frame:UnregisterEvent()'" from
 -- RefreshChillChime, through the profile refresh, on a Warlock.
 test("the combat log is never registered or unregistered without the log path (profile refresh, settings, talents)", function()
@@ -3213,7 +3213,7 @@ test("Winter's Chill chime: Dyre's Buff Reminders' settings come over once, from
     equal(profiled.ddt.ProfileSettings({chimeImported = true}).chimeImported, true)
 end)
 
--- The Winter's Chill talent gate (John, 2026-11-23, via the lead: "make sure
+-- The Winter's Chill talent gate (Dyre, 2026-11-23, via the lead: "make sure
 -- this only shows if the player has the talent for it").
 -- Forever without the combat log: Dyre's Sounds, the aura sound API, and a health bar.
 local function Plain(st)
@@ -3306,7 +3306,7 @@ test("Winter's Chill talent: a Forever ID found by name; no API at all shows it,
     equal(blind.settings.DDT_CHILL.initializer.modify(), true)
 end)
 
--- Key Bindings (John, 2026-11-26: ours "should not be there" in the AddOns
+-- Key Bindings (Dyre, 2026-11-26: ours "should not be there" in the AddOns
 -- section): a Binding's category makes the section (classic_era
 -- Blizzard_SettingsDefinitions_Frame/Keybindings.lua 189-229), so every one
 -- is in "Dyre's AddOns", as Dyre's Toolkit's. The name stays: keys are saved by it.
@@ -3594,7 +3594,7 @@ test("greyed by the whole chain: a row is off while any switch above it is off, 
     equal(Active(s.DDT_PREDICT_DIES_X), false)
     db.predict.enabled, db.predict.dies = true, false
     equal(Active(s.DDT_PREDICT_DIES_X), false)
-    -- The crowd-control switch: every row (John, 2026-11-27: "disable all
+    -- The crowd-control switch: every row (Dyre, 2026-11-27: "disable all
     -- the functionality, not just the bar"; Toolkit Control.lua: no messages,
     -- macros deleted).
     db.control.enabled = false
@@ -3750,7 +3750,7 @@ test("debuff cues section: the Warlock's Demonic Brand, the Mage's arcs and Wint
     equal(Host(warlock, "cues", "WarlockToolsForever", "Procs", "master"), nil, "no single top switch")
     equal(Host(warlock, "cues", "WarlockToolsForever", "Procs", "rest"), "rows")
     -- Only each cue's own heading on a host's page: no "Debuff Cues" heading
-    -- with nothing under it but another heading (John, 2026-11-27).
+    -- with nothing under it but another heading (Dyre, 2026-11-27).
     equal(warlock.heading("Procs: Debuff Cues"), nil, "no section heading on the host's page")
     assert(warlock.heading("Procs: Demonic Brand"), "the cue's own heading on the host's page")
     for _, variable in ipairs({"DDT_BRAND", "DDT_BRAND_SIZE", "DDT_BRAND_OFFSET"}) do
@@ -3783,7 +3783,7 @@ test("debuff cues section: the Warlock's Demonic Brand, the Mage's arcs and Wint
     end
     equal(#mage.duplicates, 0)
     -- Not learned: every Winter's Chill row greyed, the tooltip says why; no
-    -- note box (John, 2026-11-27: "only enabled if I have it. Not a generic
+    -- note box (Dyre, 2026-11-27: "only enabled if I have it. Not a generic
     -- banner"). The frozen and chilled arcs need no talent.
     equal(#mage.primers, 0, "no banner")
     local mp = "DYRE_MAGETOOLSFOREVER__"

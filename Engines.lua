@@ -46,7 +46,7 @@ local CONTROL_HEADER, CONTROL_PADDING, CONTROL_GAP, CONTROL_ICON_INSET = 18, 6, 
 -- rebuilt once, this long after the last (MTF's rule).
 local CONTROL_BUILD_DELAY = 0.2
 -- A class's own control-bar behavior, from its old Tools AddOn. Mage: MTF
--- 1.5.1 Polymorph.lua, moved with its bar (John: "Yes, move it"): one row
+-- 1.5.1 Polymorph.lua, moved with its bar (Dyre: "Yes, move it"): one row
 -- (one Polymorph at a time), its purple, the spell's name on the bar, your
 -- focus first (no focus on Era: the mob under the mouse, else your target),
 -- secret GUIDs locked by the nameplate, the time left as text where no unit
@@ -146,7 +146,7 @@ function DDT.ApplyCurseMacro()
     end
     DDT.toolkit.OutOfCombat(keeper, function()
         local body = tracker:SmartCurseBody()
-        -- Its own switch, apart from crowd control (John, 2026-11-27: "Keep
+        -- Its own switch, apart from crowd control (Dyre, 2026-11-27: "Keep
         -- ! Curse separate").
         if DDT.db.dots.curseMacro == false then
             if keeper.written[DDT.CURSE_MACRO] then
@@ -300,7 +300,7 @@ local function CreateControl()
     local tracker, missing = toolkit.CreateControlTracker({addon = addonName, priority = DDT.PRIORITY,
         class = DDT.class, store = db.control, parent = widget, rows = rows, look = DDT.ControlLook,
         -- The time left as text while no unit shows the mob, for every class
-        -- (John, 2026-11-27: a feared mob out of range kept only its name).
+        -- (Dyre, 2026-11-27: a feared mob out of range kept only its name).
         find = own.find, lock = own.lock, focusLock = own.focusLock, countdown = own.countdown ~= false,
         clickThrough = own.clickThrough, fixedClick = own.fixedClick,
         names = {row = DDT.NAMES.controlRow, click = DDT.NAMES.controlClick,
@@ -325,7 +325,7 @@ local function CreateControl()
     tracker:SetScale(db.control.scale / 100)
 end
 
--- Dyre's Toolkit Profile (Toolkit 2.10.0; John, 2026-11-17: "one place to
+-- Dyre's Toolkit Profile (Toolkit 2.10.0; Dyre, 2026-11-17: "one place to
 -- go to persist your profile"). The live settings stay in
 -- DyresDebuffTrackerDB; the Toolkit keeps the copies, the UI, and the text.
 -- Kept per character (characterKeys): macrosOwned, the character macros this

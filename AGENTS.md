@@ -4,7 +4,7 @@
 
 Dyre's Debuff Tracker (folder and TOC `DyresDebuffTracker`, saved variables
 `DyresDebuffTrackerDB`, chat prefix `DDT:`) is one AddOn for every class
-(John, 2026-10-29/30; he first picked two AddOns, then changed his mind the
+(Dyre, 2026-10-29/30; he first picked two AddOns, then changed his mind the
 same day). It does three things:
 - DoT tracking.
 - DoT damage prediction: the purple block on health bars and the red skull
@@ -13,7 +13,7 @@ same day). It does three things:
   their group announcements.
 
 DoTs and crowd control get separate settings pages, each with its own on/off
-switch. John sees it as a peer to Dyre's Buff Reminders, with more features
+switch. Dyre sees it as a peer to Dyre's Buff Reminders, with more features
 than Does It Die.
 
 Where it comes from: WTF 1.4.0 (Tracker.lua, Dots.lua, Predict.lua,
@@ -24,12 +24,12 @@ as they did for Dyre's Sounds.
 
 ## Status: first release 1.0.1 (1.0.0 reached GitHub only)
 
-- CurseForge project 1777574 (created by John, 2026-10-31). John,
+- CurseForge project 1777574 (created by Dyre, 2026-10-31). Dyre,
   2026-11-14: "ship it; we have a CF project (#1777574) for DDT". The
   release files (copied from Dyre's Crit Mayhem) are in place: the
   workflows, scripts/, the Python tests, README.md, CHANGELOG.md. The lead
   runs `git init`, commits, tags, and pushes; sessions never do.
-- `artwork/screenshots/` holds John's raw listing screenshots
+- `artwork/screenshots/` holds Dyre's raw listing screenshots
   (era-blackrock-grunt-raw.webp, era-blackrock-grunt-dies-raw.webp), to be
   clipped and reframed later. Never overwrite them. Artwork is never in a
   package file list (as Dyre's Crit Mayhem).
@@ -38,7 +38,7 @@ as they did for Dyre's Sounds.
 
 1. Toolkit groundwork (done: Dyre's Toolkit 2.4.0 holds the shared code, and
    this folder is a stub that loads, needs the toolkit, and does nothing).
-2. The engine move (John, 2026-11-01; replaces "Warlock parity in DDT"; the
+2. The engine move (Dyre, 2026-11-01; replaces "Warlock parity in DDT"; the
    plan, decisions, and split map are in docs/ENGINE_SPLIT.md). The core DoT
    and crowd-control tracking moves from WTF and MTF into Dyre's Toolkit, and
    this AddOn becomes a generic UX wrapper on that engine. The class AddOns
@@ -66,7 +66,7 @@ as they did for Dyre's Sounds.
    announcements) uses the same rule, one owner per kind; where WTF or MTF
    owns a kind, this AddOn hides that kind's UI or says the class AddOn has
    it. Macros are adopted by name, never duplicated.
-3. Crowd control in this AddOn's wrapper, with the control macros (John,
+3. Crowd control in this AddOn's wrapper, with the control macros (Dyre,
    2026-10-30; see "Phase 3: control macros" below); the macro and announce
    helpers come from stage A, the tracker from stage B.
 4. More classes. Does It Die's baseline: Druid (Moonfire, Insect Swarm,
@@ -75,8 +75,8 @@ as they did for Dyre's Sounds.
    Priest (Shadow Word: Pain, Devouring Plague, Holy Fire), Rogue (Rupture,
    Garrote), Shaman (Flame Shock), Warlock (Corruption, Immolate, Bane of
    Agony, Siphon Life, Wrack), Warrior (Rend); finishers count spent combo
-   points. John: "a starting point, not the end-goal".
-   Built (the class gate; lead, 2026-11-14, John: "go with your
+   points. Dyre: "a starting point, not the end-goal".
+   Built (the class gate; lead, 2026-11-14, Dyre: "go with your
    recommendations"; the audit is the shared notes'
    ddt-class-spells-audit.md): the data is in Dyre's Toolkit's
    ClassData.lua for every class above but Shaman's Hex (not on either
@@ -87,13 +87,13 @@ as they did for Dyre's Sounds.
    Sting, and Freezing Trap (announced only), Sap and Blind, Turn Undead and
    Repentance, Intimidating Shout (announced only); macros "! Hibernate",
    "! Shackle", "! Sap", "! Repentance". No ID is checked in client yet:
-   TESTING.md lists what John checks.
+   TESTING.md lists what Dyre checks.
 5. Forever. Damage to come is built in Toolkit 2.6.0 (hidden ticks, an
    estimate; its docs/FOREVER_PREDICT.md), not yet checked in client.
 6. Display extras.
 7. Go public.
 
-## Phase 3: control macros (John, 2026-10-30; planned, not built)
+## Phase 3: control macros (Dyre, 2026-10-30; planned, not built)
 
 The control macros move here from WTF ("! Fear", "! Banish", "! Seduction")
 and MTF ("! Polymorph"), and grow to every class. The Debuff Tracker detects
@@ -166,7 +166,7 @@ character knows, at its best rank; none for a spell it does not know.
   and Crowd control, each with its own Enable. A page whose kind another
   AddOn has says which one and greys its settings (`DDT.KindStatus`,
   `DDT.Owns`); a class with no table or no data for the kind gets one note.
-- Tracker size (John, 2026-11-14: "a 'Tracker size' slider, allowing the
+- Tracker size (Dyre, 2026-11-14: "a 'Tracker size' slider, allowing the
   length of the dot bar to be adjusted, increasing or decreasing by up to
   25%"): `db.dots.trackerSize`, a percent from 75 to 125 on steps of 5
   (`DDT.TRACKER_SIZE`), repaired in SanitizeDB (`DDT.SanitizeTrackerSize`:
@@ -180,7 +180,7 @@ character knows, at its best rank; none for a spell it does not know.
   the DoTs page, the gold default mark through the Toolkit's
   `AddDefaultTick`) calls the tracker's `Rebuild`, which the Toolkit runs
   out of combat (else at PLAYER_REGEN_ENABLED). No Toolkit change.
-- Grow (John, 2026-11-14: "for each frame (Target, Focus, Other) we need
+- Grow (Dyre, 2026-11-14: "for each frame (Target, Focus, Other) we need
   to be able to set whether the DoTs should grow up or down from the
   origin"; "Keep the name above/below setting we already have where it is.
   The user can chose."): `db.dots.grow` = {target, focus, list}, each
@@ -194,7 +194,7 @@ character knows, at its best rank; none for a spell it does not know.
   `DDT.TOOLKIT_VERSION` stays 2.9.1: the gate hides only the Grow settings
   on 2.9.1, and the rest works (lead, 2026-11-14, at the 2.9.2 release).
 - Hide empty DoT slots (treadpool, a player, 2026-11-17: "Would be
-  cleaner if it only showed the DoTs that are actively ticking"; John:
+  cleaner if it only showed the DoTs that are actively ticking"; Dyre:
   "Yes, build it"): `db.dots.hideEmpty`, boolean, default false, repaired
   in SanitizeDB; a setting, so in the profile (the profile refresh's
   `RefreshDots(true)` rebuilds). A checkbox on the DoTs page after Tracker
@@ -203,7 +203,7 @@ character knows, at its best rank; none for a spell it does not know.
   combat). The Toolkit draws no placeholders, keeps every slot's place, and
   makes no secure slots on the target and focus rows (no recast clicks).
 - Panel switches (a player, 2026-11-19: "Is there a way to disable the
-  target dot window or hide it?"; John: "a 3 panels toggle show/off, default
+  target dot window or hide it?"; Dyre: "a 3 panels toggle show/off, default
   to show. A checkbox is fine for now."): `db.dots.show = {target, focus,
   list}`, booleans, default true, repaired in SanitizeDB (only false hides;
   anything else is true); under dots, so in the profile. Three checkboxes on
@@ -215,7 +215,7 @@ character knows, at its best rank; none for a spell it does not know.
   and repaired either way.
 - Panel frame and outline (a player, 2026-11-20, GitHub issue 1: "When a
   target is selected, a frame appears with a purple border. I'd like to
-  hide all of that and only show the debuff bars."; John: "Build parts 1
+  hide all of that and only show the debuff bars."; Dyre: "Build parts 1
   and 2"): `db.dots.frame`, boolean, default true (only false hides), and
   `db.dots.outlineWidth`, whole pixels 0-20, default 3 (`DDT.OUTLINE_WIDTH`,
   the Toolkit's `TRACKER_OUTLINE`), both repaired in SanitizeDB and in the
@@ -225,7 +225,7 @@ character knows, at its best rank; none for a spell it does not know.
   `ApplyPanelColors` when it exists (at once, also in combat). "Outline
   width" shows when `TRACKER_OUTLINE` exists (every supported Toolkit) and
   rebuilds. Before this, only WTF offered the outline width.
-- Per-panel settings (John, 2026-11-21: "1) The show mob health checkbox,
+- Per-panel settings (Dyre, 2026-11-21: "1) The show mob health checkbox,
   and text config (health #, %, etc.) settings are missing from the
   Target/Focus/Others boxes. 2) The panel settings need to be organized by
   the panel they control, and each needs it's own config (size, border
@@ -253,9 +253,9 @@ character knows, at its best rank; none for a spell it does not know.
   tracker-wide values into each panel on each change, so a later Toolkit
   update starts from them; not at login, so per-panel values saved with a
   newer Toolkit stay. Sliders always show a number (`DDT.WholeLabel`):
-  without a formatter the client shows no value (John's Outline width read
+  without a formatter the client shows no value (Dyre's Outline width read
   0 while 3 was saved, 2026-11-21).
-- Settings sections (Dyre's Toolkit 2.17.0; John, 2026-11-27, via the
+- Settings sections (Dyre's Toolkit 2.17.0; Dyre, 2026-11-27, via the
   Toolkit lead: "Fix the settings delegation in MTF and WTF", his approved
   plan of 2026-11-26: class AddOns "should surface every setting in the
   wrapped addon's settings, and just pass-through the setting to the
@@ -286,7 +286,7 @@ character knows, at its best rank; none for a spell it does not know.
   `Nest` with no parent greys the row while the tracker is off. A builder
   returns false (the host shows its link) with no class table, a class
   without the kind (`DDT.KindStatus` "none"), or a context for another
-  class. Version 3 (John, 2026-11-27, after his in-game test: "when the
+  class. Version 3 (Dyre, 2026-11-27, after his in-game test: "when the
   top-level is off, the settings that are controlling a disabled feature
   should be disabled too. Also, the top-level disable for each section
   should be on the top-level MTF panel"): `ctx.part` (`Part`, read only
@@ -314,13 +314,13 @@ character knows, at its best rank; none for a spell it does not know.
   (watched, not nested under), `Nest`'s `also` adds switches a predicate
   reads outside the chain (the DIES rows: Show DIES, Also on nameplates),
   `Greyed` takes the parent, and the bar's size rows get `opts.watch`. Note
-  set watches Stack chime. Crowd control (John, 2026-11-27: "if the
+  set watches Stack chime. Crowd control (Dyre, 2026-11-27: "if the
   polymorph bar/macro master switch is off, disable all the functionality,
   not just the bar"; Toolkit 2.17.0 Control.lua: `store.enabled == false`
   sends no announcement and deletes the macros, as `store.macros ==
   false`; claims stay): every control row is under "Enable crowd control"
   (the macros, their markers under the macros, the messages, Say, the
-  timers, the sizes). "! Curse" is not crowd control's (John,
+  timers, the sizes). "! Curse" is not crowd control's (Dyre,
   2026-11-27: "Keep ! Curse separate"): its own switch `dots.curseMacro`
   (row "Keep the "! Curse" macro", `DDT_DOTS_CURSE_MACRO`, in the tracker
   section's Curse slot, under "Enable DoT tracker"; default from the old
@@ -328,7 +328,7 @@ character knows, at its best rank; none for a spell it does not know.
   reads only it (and the dots owner), and `RefreshControl` no longer calls
   it. DotPredict reads only
   `db.predict`, so Damage to come keeps its own switch, not the tracker's.
-  One name per section (John, 2026-11-27: "let's have the same name used
+  One name per section (Dyre, 2026-11-27: "let's have the same name used
   consistently ... Make the others consistent too"): `TITLES` = tracker
   "DoT Tracker", dots "DoTs", control "Crowd Control" (every class; not
   "Polymorph", so the name is one), cues "Debuff Cues"; registered as each
@@ -336,11 +336,11 @@ character knows, at its best rank; none for a spell it does not know.
   labels, and our own page names: one sub-page per section (`Page`; "DoTs"
   only for a class with DoTs, "Debuff Cues" only when `HasCues()`). The
   control widget's title is "Crowd Control" too. "cues" (`CuesSection`,
-  John: "add all the Warlock procs/alerts"; the hosts draw it on their
+  Dyre: "add all the Warlock procs/alerts"; the hosts draw it on their
   "Procs" page): FrostSection, ChillSection, BrandSection, after a heading
   "Debuff Cues" on a host page; false for "master" (each cue has its own
   Show), another class, or no cue built (a Warlock on Classic Era, every
-  class but Mage and Warlock). Not learned (John, 2026-11-27: "I expect to
+  class but Mage and Warlock). Not learned (Dyre, 2026-11-27: "I expect to
   see every setting available for warlocks, but only enabled if I have it.
   Not a generic banner"): every row of a cue, buttons too, is greyed while
   its talent is not known (`NeedsKnown`), with a function tooltip that
@@ -355,16 +355,16 @@ character knows, at its best rank; none for a spell it does not know.
   are labelled by what they do: "Preview <cue>", "Reset <cue>", "Test the
   stack chime" (buttons "Preview", "Reset", "Test"). Every button row that
   can be greyed (the cues' buttons, `Greyed`'s Resets) goes through
-  `GreyLabel` (Dyre's Toolkit `GreyButtonLabel`, feature-tested; John,
+  `GreyLabel` (Dyre's Toolkit `GreyButtonLabel`, feature-tested; Dyre,
   2026-11-27: "the inconsistent label enable/disable": on WoW: Forever a
   button row greys only its button). Before this, the
   marks were in "dots" and our own DoTs page held "tracker" then "dots" on
   one layout
   (`masters` keeps the Enable row per layout), so the nameplate dots and
   Each DoT now come after Damage to come.
-- Profile (John, 2026-11-17: "start working on the global "all Dyre addons
+- Profile (Dyre, 2026-11-17: "start working on the global "all Dyre addons
   settings" syncing with DT's profile, so there is one place to go to
-  persist your profile"; the design is the Toolkit's docs/PROFILES.md, John
+  persist your profile"; the design is the Toolkit's docs/PROFILES.md, Dyre
   2026-11-15): Engines.lua `DDT.RegisterProfile`, called from `DDT.Start`
   after SanitizeDB and before the frames, only when the Toolkit has
   `RegisterProfilePart` (2.10.0); with an older Toolkit nothing changes, and
@@ -391,7 +391,7 @@ character knows, at its best rank; none for a spell it does not know.
     (`DDT.ProfileSettings`) puts this character's live values back after
     repairing. An export still holds the exporter's values; an import never
     uses them.
-  - No account table: DDT has none (John: account settings are not in a
+  - No account table: DDT has none (Dyre: account settings are not in a
     profile).
   `DDT.ProfileSettings(settings)`: any table (empty, partial, older, newer,
   another class's) through SanitizeDB with this character's class table;
@@ -404,7 +404,7 @@ character knows, at its best rank; none for a spell it does not know.
   dots; predictor), the plate dots' colors and opacity, and the control
   tracker's `SetScale`, `Rebuild`, and `Refresh` (owner claim, clicks, plate
   timers, macros through the out-of-combat path). Nothing needs a reload.
-- Demonic Brand pentagram, Warlock only, Forever only (John, via the lead,
+- Demonic Brand pentagram, Warlock only, Forever only (Dyre, via the lead,
   2026-11-21: "Demonic Brand (for Demonology Warlocks): we need to add it.
   It's a debuff on your current target, but it should render like the
   frost/frozen debuff indicators"; then the same day: "Make it a glowing red
@@ -441,7 +441,7 @@ character knows, at its best rank; none for a spell it does not know.
   `brand none (Warlock only)`. IDs from the web (Wowhead spell=1293696 and
   1293695, warcraft.wiki.gg, warcraftmaps.com), not yet checked in client:
   TESTING.md has the /dump. No charge count (the debuff's applications,
-  2/4/6 by rank). Preview (the lead, 2026-11-21: John's Warlock is
+  2/4/6 by rank). Preview (the lead, 2026-11-21: Dyre's Warlock is
   Affliction and low level, so he cannot apply the Brand): the "Preview"
   button and `/ddt preview brand` (also `/ddt preview`) call
   `DDT.PreviewBrand` -> `arcs:TogglePreview()` ("started", "stopped", "no
@@ -453,7 +453,7 @@ character knows, at its best rank; none for a spell it does not know.
   again, so the sliders and Reset apply live; it stays while "Show" is off.
   It ends on a second press, PLAYER_TARGET_CHANGED, PLAYER_LOGOUT, or
   NAME_PLATE_UNIT_REMOVED for its plate. Not saved.
-- Winter's Chill cells, Mage only, both clients (John, 2026-11-22: "add a
+- Winter's Chill cells, Mage only, both clients (Dyre, 2026-11-22: "add a
   similar halo above the nameplate (we do for chilled/frozen) with up to 5
   cells (one per charge) (like a rogue/druid combo-point counter)"; he
   noted DBR's Era chime is next to useless: it is a mob debuff; then the
@@ -467,7 +467,7 @@ character knows, at its best rank; none for a spell it does not know.
   Era: crit chance), warcraft.wiki.gg (5 stacks); not checked in client.
   Made for a Mage when `DDT.ChillKnown()` (`DDT.SpellKnown(12579)`), else
   one chat line and `chill off: ...` in `/ddt debug`. The look (DDT 1.7.0,
-  John via the lead, 2026-11-23: "a 5 part ice-arc above the mob's head,
+  Dyre via the lead, 2026-11-23: "a 5 part ice-arc above the mob's head,
   similar to the effects we do for chilled and frozen, a little higher up,
   and segmented into 5 parts instead of discreet balls"; it replaces 1.6.0's
   balls) `CHILL_LOOK`: a 64 x 16 button, as the frozen and chilled arcs, five
@@ -480,7 +480,7 @@ character knows, at its best rank; none for a spell it does not know.
   Textures/ChillArcFill.tga (segments 2 to 5 drawn across the whole 256 x
   64, tinted white; the game crops a status bar's fill as it fills, and no
   segment's art comes within 3 texture pixels of a fifth's edge, so whole
-  segments show: not checked in client, TESTING.md; John, 2026-11-23: "Keep
+  segments show: not checked in client, TESTING.md; Dyre, 2026-11-23: "Keep
   the default at 36, make the arc look more frosty, with small icicle points
   dripping down": four icicles per segment, inside its cell), handed to the engine's `SetApplicationBar(bar, {minApplications = 1,
   maxApplications = 5})`: the engine sets the range, the value (the stacks;
@@ -493,7 +493,7 @@ character knows, at its best rank; none for a spell it does not know.
   call: the bar hides (segment 1 only). Era's plain-Lua container
   gates the bar from Toolkit 2.11.0; older: cell 1 only
   (`DDT.TOOLKIT_VERSION` stays 2.9.1). `db.wintersChill` = {enabled (true),
-  offset (0-60, 36, John 2026-11-23: "Keep the default at 36"; clear of
+  offset (0-60, 36, Dyre 2026-11-23: "Keep the default at 36"; clear of
   the frozen arc at the defaults), size (50-200, 100)}, in SanitizeDB
   and the profile (`DDT.RefreshChill`). Options `ChillSection` after
   FrostSection: "Show", "Size", "Height above nameplate", "Preview"
@@ -501,7 +501,7 @@ character knows, at its best rank; none for a spell it does not know.
   `DDT.CHILL_PREVIEW` = 3; `look.Draw` gets a 4th argument, `preview`), and
   "Reset Winter's Chill". `/ddt preview chill`, and `/ddt preview` for a
   Mage.
-- Winter's Chill talent gate, Mage (John, 2026-11-23, via the lead: "make
+- Winter's Chill talent gate, Mage (Dyre, 2026-11-23, via the lead: "make
   sure this only shows if the player has the talent for it"). Frost.lua:
   `DDT.CHILL_TALENTS` = 11180 (rank 1; TalentsForeverBook Data.lua: max 5,
   node 105763, spell 11180; classicdb.ch spell=11180 Rank 1), 28592-28595
@@ -523,19 +523,19 @@ character knows, at its best rank; none for a spell it does not know.
   Note set (AddModifyPredicate) with the tooltip line "Needs the Winter's
   Chill talent (Frost)."; Preview, Test chime, Reset stay active. `/ddt
   debug`: `chill talent known|not known|unreadable`.
-- Winter's Chill stack chime, Mage (John, 2026-11-22, via the lead: "2,
+- Winter's Chill stack chime, Mage (Dyre, 2026-11-22, via the lead: "2,
   remove it, build it right in DDT"; DBR 1.13.3 removes its Era chime).
   Chime.lua, from DBR 1.9.0-1.13.2's Procs.lua design: the combat log
   (SPELL_AURA_APPLIED = stack 1, SPELL_AURA_APPLIED_DOSE = the count, capped
   at 5), your own source GUID, only on your target (dest GUID ==
-  `UnitGUID("target")`; John, 2026-11-23: "Just like Rogue combo points, if
+  `UnitGUID("target")`; Dyre, 2026-11-23: "Just like Rogue combo points, if
   we do chimes, it should only be for the player's primary target"), ID 12579 or the spell's name (Classic's log
   gave ID 0); notes 1-4 rise, 5 is the set's held note
   (`DDT.CHILL_CHIME_SETS` bassoon/sax from Dyre's Sounds, sax fallback for
   a Dyre's Sounds without bassoon). Paths (`DDT.ChillChimeMode()`, API
   gates only, a Mage): "log" where the Toolkit's `CombatLogUsable()` is
   true (Classic Era); else "aura" where `C_UnitAuras.AddAuraSound` and
-  `RemoveAuraSound` exist (Forever; DDT 1.7.0, John via the lead,
+  `RemoveAuraSound` exist (Forever; DDT 1.7.0, Dyre via the lead,
   2026-11-23: "A: one fixed note"); else none (no rows). The aura path: two
   registrations, unitToken "target", spellID 12579, outputChannel master,
   throttle 0.5 s (`DDT.CHILL_CHIME_THROTTLE`; the API takes 0 to 5):
@@ -567,7 +567,7 @@ character knows, at its best rank; none for a spell it does not know.
   DBR's rules (`enabled ~= false`; noteSet only bassoon or sax); waits
   while DBR older than 1.13.3 is loaded; DBR not loaded: done. TOC
   `## OptionalDeps: DyresToolkit, DyresSounds` (load order only).
-- Frozen and chilled arcs, Mage only (John, 2026-11-18: "a frozen/icy arc
+- Frozen and chilled arcs, Mage only (Dyre, 2026-11-18: "a frozen/icy arc
   above the chilled and frozen mobs nameplates (2 different looking
   visuals, I think a mob can be both frozen and chilled)"; lead's spec the
   same day). Frost.lua, `DDT.CreateFrostArcs(toolkit, store)`, made in
@@ -579,7 +579,7 @@ character knows, at its best rank; none for a spell it does not know.
   target), `chilled`, filter `HARMFUL|PLAYER` (Frostbite and Fingers of
   Frost proc from "your Chill effects", TFB), and `chilledArmor`, filter
   `HARMFUL`, for Frost Armor's and Ice Armor's Chilled (6136, 7321), drawn
-  with the chilled arc in the same place (John, 2026-11-19, in client on
+  with the chilled arc in the same place (Dyre, 2026-11-19, in client on
   Forever: a mob had Chilled 6136 and the PLAYER slot showed no arc, while
   the frozen slot worked; the game seems not to count you as that chill's
   source; the cost is that another Mage's armor chill shows it too). The engine shows the slots'
@@ -597,13 +597,13 @@ character knows, at its best rank; none for a spell it does not know.
   refresh calls `DDT.RefreshFrost`). The IDs and their sources are in
   Frost.lua and TESTING.md; no Water Elemental Freeze and no Frostfire Bolt
   chill (no local source). `/ddt debug` has a `frost` line
-  (`arcs:DebugLines`; John, 2026-11-19, after he saw no arcs in client): on,
+  (`arcs:DebugLines`; Dyre, 2026-11-19, after he saw no arcs in client): on,
   the engine kind, holders, plates, shown (a mob you can attack), visible
   (the plate and its parents show too), and anchors (FindPlateBar's adapter
   per holder, else `plate`). It reads only our own holders, never an aura or
   an engine button. Not a Mage: `frost none (Mage only)`; a Mage whose
   client lacks a part: `frost off: this client lacks ...`.
-- The Warlock move from WTF (John, via the lead, 2026-11-20: "Users of WTF
+- The Warlock move from WTF (Dyre, via the lead, 2026-11-20: "Users of WTF
   should manage their DoT tracking features in DDT. The WTF DoT's settings
   pages should simply redirect users to DDT ... This includes DoT Colors,
   tracker panels, etc."; "Yes, full move"). DDT is the one home of the
@@ -625,7 +625,7 @@ character knows, at its best rank; none for a spell it does not know.
   - The smart curse: the tracker's `names.smartCurse` =
     "DyresDebuffTrackerSmartCurse" (Warlock only), Bindings.xml (CLICK
     binding, header DYRESDEBUFFTRACKER, category "Dyre's AddOns": the Key
-    Bindings section, with the Toolkit's keys; John, 2026-11-26: not in AddOns;
+    Bindings section, with the Toolkit's keys; Dyre, 2026-11-26: not in AddOns;
     "Smart curse (Warlock)"), and "! Curse"
     (`DDT.ApplyCurseMacro`): a Toolkit macro keeper sharing
     `db.macrosOwned`, written only while DDT owns `dots:WARLOCK` and
@@ -693,7 +693,7 @@ character knows, at its best rank; none for a spell it does not know.
   Toolkit TOC version under 2.9.1 (`DDT.TOOLKIT_VERSION`) counts as missing:
   2.9.1 holds every class table and the finisher and late-start prediction,
   and its contract is still 2. An unreadable version is let through.
-- No byte-for-byte copy tests of toolkit files (John, 2026-10-30): the
+- No byte-for-byte copy tests of toolkit files (Dyre, 2026-10-30): the
   suite loads ../DyresToolkit when it is there, else (CI, or
   DDT_TOOLKIT_COPY=1) the copy of Toolkit v2.17.0 in tests/toolkit. The copy
   may lag; refresh it from the Toolkit's release tag when DDT needs newer
@@ -726,12 +726,12 @@ character knows, at its best rank; none for a spell it does not know.
   bug any vertical-layout AddOn settings page triggers: the search reads the
   data of AddOn rows (tainted, since AddOn code wrote it), then inits its own
   Discord row in the same execution; canvas pages, such as Ace's, are
-  skipped. John's taint log (2026-11-27) blamed DyresToolkit with no line of
+  skipped. Dyre's taint log (2026-11-27) blamed DyresToolkit with no line of
   ours running during the search, and QuestieTrace gives the same error with
   every Dyre's AddOn off and no shown predicates. Removing AddShownPredicate
-  did not fix it; John reported it to Blizzard.
+  did not fix it; Dyre reported it to Blizzard.
 - Never call SetRaidTarget. Marking happens only through `/tm` in macros.
-- No AddOn name in any default message (John, 2026-11-28: a WTF player
+- No AddOn name in any default message (Dyre, 2026-11-28: a WTF player
   uninstalled over announcements that "advertised the addon every time I used
   certain spells"; "Yes, use them"). `DDT.DefaultAnnounceText` is
   "<Spell> on >> %T <<" (plus " %M" with a marker), or "<Spell>!" with no
@@ -739,7 +739,7 @@ character knows, at its best rank; none for a spell it does not know.
   in `DDT.OLD_CREDITS` (DDT's, WTF's, MTF's) into the new default; a player's
   own text stays as written. A test fails if a default names an AddOn.
 - Never RegisterEvent or UnregisterEvent COMBAT_LOG_EVENT_UNFILTERED where the
-  log is restricted (WoW: Forever): both are forbidden to AddOns (John,
+  log is restricted (WoW: Forever): both are forbidden to AddOns (Dyre,
   2026-11-28: a profile switch on a Warlock gave "tried to call the protected
   function 'Frame:UnregisterEvent()'" from Chime.lua's RefreshChillChime,
   which the profile refresh calls for every class). Chime.lua touches the log
@@ -753,7 +753,7 @@ character knows, at its best rank; none for a spell it does not know.
 - Add focused tests for every change (tests/run.lua, Lua 5.1 mocks; it loads
   the toolkit's real files from ../DyresToolkit, else tests/toolkit).
 - Never commit, tag, push, or release; the coordinator does that only when
-  John says "ship it". No Claude or Anthropic attribution anywhere.
+  Dyre says "ship it". No Claude or Anthropic attribution anywhere.
 - Install test builds only into
   `C:\Games\WoW\World of Warcraft\_forever_\Interface\AddOns` and
   `_classic_era_\Interface\AddOns` (never `_classic_beta_`), and cmp-check
@@ -774,7 +774,7 @@ character knows, at its best rank; none for a spell it does not know.
   (`--arcs`), the Brand (`--brand`), the Winter's Chill arc (`--chill`), and
   the listing screenshot crops. Change the art there, not in its outputs; see
   artwork/README.md.
-- docs/CURSEFORGE_LISTING.md: the listing text; artwork/: the logo, John's
+- docs/CURSEFORGE_LISTING.md: the listing text; artwork/: the logo, Dyre's
   raw screenshots, and the crops.
 - Release: scripts/build_release.py (the ZIP, its sha256 sidecar, the
   manifest, release notes from the version's CHANGELOG.md section, and

@@ -33,7 +33,7 @@ uses it as `## IconTexture`.
 format), drawn as SVG and rendered with headless Chrome by `python
 scripts/make_artwork.py --arcs` (on black and on white, for the alpha; fixed
 seeds). Frozen is a cracked crust of ice with faceted crystal shards, tallest
-in the middle, a soft blue glow, and sparkles (John, 2026-11-18: "actually
+in the middle, a soft blue glow, and sparkles (Dyre, 2026-11-18: "actually
 look frozen"). Chilled is a thin band of frost mist with rime needles and
 six snowflakes, paler and lighter than Frozen. Both curve up over the
 nameplate. Our own art; nothing is copied from another AddOn.
@@ -41,7 +41,7 @@ nameplate. Our own art; nothing is copied from another AddOn.
 ## The Warlock's Demonic Brand pentagram
 
 `Textures/BrandPentagram.tga` and `Textures/BrandGlow.tga` (128 x 128, the
-same format), made by `python scripts/make_artwork.py --brand` (John,
+same format), made by `python scripts/make_artwork.py --brand` (Dyre,
 2026-11-21: "Make it a glowing red pentagram that renders above the
 nameplate"). The pentagram is a five-point star drawn in one stroke inside a
 circle: red, with a bright core line and a dark rim, as SVG rendered with
@@ -53,14 +53,14 @@ it. Our own art; nothing is copied from Blizzard or another AddOn.
 
 `Textures/ChillArc.tga` and `Textures/ChillArcFill.tga` (256 x 64, the same
 format), drawn as SVG and rendered with headless Chrome by `python
-scripts/make_artwork.py --chill` (John, 2026-11-23: "a 5 part ice-arc above
+scripts/make_artwork.py --chill` (Dyre, 2026-11-23: "a 5 part ice-arc above
 the mob's head, similar to the effects we do for chilled and frozen, a
 little higher up, and segmented into 5 parts instead of discreet balls"; it
 replaces the frost balls of 1.6.0). Five segments of an ice band on the
 frozen and chilled arcs' curve, one per fifth of the width, with radial
 cuts, small rime spikes, a bright top rim, a darker lower facet, a rough
 rime edge and specks, and four small icicles hanging from each segment
-(John, 2026-11-23: "make the arc look more frosty, with small icicle points
+(Dyre, 2026-11-23: "make the arc look more frosty, with small icicle points
 dripping down"). It is
 near white: the game tints it blue while empty and white while lit. No
 segment comes within 3 texture pixels of a fifth's edge, so the cells'
@@ -70,7 +70,7 @@ art; nothing is copied from Blizzard or another AddOn.
 
 ## Screenshots
 
-`screenshots/*-raw.webp` are John's raw Classic Era screenshots (2026-10-30,
+`screenshots/*-raw.webp` are Dyre's raw Classic Era screenshots (2026-10-30,
 a Blackrock Grunt with Corruption and Curse of Agony, Threat Plates
 nameplates). Never change or overwrite them. `python scripts/make_artwork.py
 --screenshots` cuts the listing PNGs from them; the boxes are the script's
@@ -86,7 +86,7 @@ nameplates). Never change or overwrite them. `python scripts/make_artwork.py
 | nameplate-dies.png | era-blackrock-grunt-dies-raw.webp | 1070, 250, 1640, 385 | DIES on the nameplate: RETAKE (see below) |
 | target-frame-dies.png | era-blackrock-grunt-dies-raw.webp | 1490, 880, 2000, 1080 | DIES left of the target frame's bar |
 
-`screenshots/forever-hunter-serpent-sting-tracker.webp` is John's raw
+`screenshots/forever-hunter-serpent-sting-tracker.webp` is Dyre's raw
 Forever screenshot (2026-11-14, a level 9 Hunter in combat with a Strigid
 Owl): the tracker row with Serpent Sting's timer bar (6 s), the first
 in-game shot of a class other than Warlock. No DIES shows in it. Never

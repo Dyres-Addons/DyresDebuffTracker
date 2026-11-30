@@ -12,35 +12,35 @@ Makes Dyre's Debuff Tracker's artwork, reproducibly (no option: all six):
   512 and averaged down to 64 x 64, uncompressed 32-bit BGRA, top-left origin
   (as WTF's Textures/Stripes.tga).
 - Textures/FrozenArc.tga and Textures/ChilledArc.tga, the Mage's arcs above
-  enemy nameplates (John, 2026-11-18): SVG rendered with headless Chrome at
+  enemy nameplates (Dyre, 2026-11-18): SVG rendered with headless Chrome at
   4x on black and on white (the two shots give the alpha), averaged down to
   256 x 64, uncompressed 32-bit BGRA, top-left origin; fixed seeds. Frozen: a
   cracked ice crust with faceted crystal shards, tallest in the middle, a blue
   glow, and sparkles. Chilled: a thin band of frost mist, rime needles, and
   six snowflakes. Both curve up, as an arc over the plate. Our own art: nothing is copied from another AddOn.
 - Textures/BrandPentagram.tga and Textures/BrandGlow.tga, the Warlock's
-  Demonic Brand mark above enemy nameplates (John, 2026-11-21: "a glowing
+  Demonic Brand mark above enemy nameplates (Dyre, 2026-11-21: "a glowing
   red pentagram that renders above the nameplate"), 128 x 128, the same TGA
   format. Pentagram: a five-point star drawn in one stroke inside a circle,
   red with a bright core and a dark rim, as SVG rendered with headless
   Chrome as the arcs are. Glow: a soft red halo, computed here (no Chrome),
   drawn behind the star with additive blending. Our own art.
 - Textures/ChillArc.tga and Textures/ChillArcFill.tga (256 x 64), the
-  Mage's Winter's Chill stacks above enemy nameplates (John, 2026-11-23:
+  Mage's Winter's Chill stacks above enemy nameplates (Dyre, 2026-11-23:
   "a 5 part ice-arc above the mob's head, similar to the effects we do for
   chilled and frozen, a little higher up, and segmented into 5 parts"),
   the same TGA format, SVG rendered with headless Chrome as the arcs are.
   Five segments of an ice band on the arcs' curve, one per 51.2-pixel
   fifth, with radial cuts, rime spikes, a bright top rim, a darker lower
   facet, a rough rime edge and specks, and four small icicles hanging from
-  each segment's bottom edge (John, 2026-11-23: "make the arc look more
+  each segment's bottom edge (Dyre, 2026-11-23: "make the arc look more
   frosty, with small icicle points dripping down"); near white, as the game tints it (blue while empty, white
   while lit). No segment comes within CHILL_CLEAR pixels of a fifth's
   edge, so the game's crop there cuts no segment. ChillArc is the whole
   arc; ChillArcFill is segments 2 to 5 drawn across the whole texture, the
   status bar's fill, which the game crops (not stretches) as it fills. Our
   own art.
-- artwork/screenshots/*.png, listing crops of John's raw screenshots (the
+- artwork/screenshots/*.png, listing crops of Dyre's raw screenshots (the
   CROPS table: source file, box in source pixels), cut by headless Chrome,
   which decodes WebP. The raw files are never changed.
 
@@ -403,7 +403,7 @@ def glow_texture():
 # cell of the 256-pixel texture (the game's 64 x 16 at a quarter size). The
 # same curve as the frozen and chilled arcs (radius ARC_R, so the arcs run
 # side by side), but a thicker band: its top is at y CHILL_TOP in the middle,
-# with room below for the icicles (John, 2026-11-23: "make the arc look more
+# with room below for the icicles (Dyre, 2026-11-23: "make the arc look more
 # frosty, with small icicle points dripping down").
 CHILL_SEGMENTS, CHILL_TOP = 5, 8
 # Icicles per segment, and their length range in texture pixels (4 = 1 game pixel).

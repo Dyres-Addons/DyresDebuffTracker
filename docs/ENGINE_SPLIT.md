@@ -1,6 +1,6 @@
 # Tracking engine move into Dyre's Toolkit (plan, 2026-11-01)
 
-## John's decision (2026-11-01)
+## Dyre's decision (2026-11-01)
 
 - Keep class-named AddOns on CurseForge (WTF, MTF, and later Priest, Druid,
   Hunter, Paladin... Tools Forever), AND keep Dyre's Debuff Tracker.
@@ -55,7 +55,7 @@
 8. Standing rules apply: event-driven only, no popups in combat, no
    SetRaidTarget (markers only through `/tm` in macro text), macros change
    only out of combat, gate every value that may be secret, no byte-identical
-   copy tests, Lua 5.1, no commits (the lead commits on John's "ship it").
+   copy tests, Lua 5.1, no commits (the lead commits on Dyre's "ship it").
 
 ## Stages and owners
 

@@ -2,16 +2,16 @@
 
 Copy-ready text for the CurseForge project form. Keep it aligned with what is
 released and built; do not advertise clients, classes, or features that are
-not. The CurseForge project exists (ID 1777574, John, 2026-10-31). The first
+not. The CurseForge project exists (ID 1777574, Dyre, 2026-10-31). The first
 upload was 1.0.1 (2026-11-14), through CI. This text matches 1.8.0
 (2026-11-27, CurseForge file 9842891).
 
 What is tested in game, and what is not (keep the description to this):
-- Tested in game in this AddOn: Hunter's Serpent Sting on WoW: Forever (John,
+- Tested in game in this AddOn: Hunter's Serpent Sting on WoW: Forever (Dyre,
   2026-11-14: "I can report that DDT is working for Hunter's Serpent
   Sting").
 - The Warlock and Mage parts are the engine code that Warlock Tools Forever
-  and Mage Tools Forever ran before they handed it over; John plays them.
+  and Mage Tools Forever ran before they handed it over; Dyre plays them.
 - Not yet checked in game: every other class spell (Druid, Hunter's
   Immolation Trap and crowd control, Priest, Rogue, Shaman, Warrior,
   Paladin, Mage's Fireball, Pyroblast, and Frostfire Bolt DoTs), their spell

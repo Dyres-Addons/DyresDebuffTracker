@@ -2,12 +2,12 @@ local _, DDT = ...
 
 -- Settings (stage E): a page under Dyre's Toolkit's "Dyre's AddOns", with one
 -- page per settings section (DoT Tracker, DoTs, Crowd Control, Debuff Cues;
--- John, 2026-10-29/30 and 2026-11-27). Proxy settings read and write DyresDebuffTrackerDB
+-- Dyre, 2026-10-29/30 and 2026-11-27). Proxy settings read and write DyresDebuffTrackerDB
 -- directly. Where a class Tools AddOn has a kind, its page says which one and
 -- its settings are greyed (they apply once that AddOn's feature is off).
 
 -- One name per section, the same on our own page, a host's page, and a host's
--- top-page switch (John, 2026-11-27: "let's have the same name used
+-- top-page switch (Dyre, 2026-11-27: "let's have the same name used
 -- consistently ... Make the others consistent too").
 local TITLES = {tracker = "DoT Tracker", dots = "DoTs", control = "Crowd Control", cues = "Debuff Cues"}
 local REQUIRED_SETTINGS = {"RegisterProxySetting", "CreateCheckbox", "RegisterVerticalLayoutSubcategory"}
@@ -17,7 +17,7 @@ local NO_CONTROL = "Your class has no crowd control here yet."
 local THEMES = {{"compact", "Compact"}, {"bars", "Bars"}}
 local GROW_CHOICES = {{"down", "Down"}, {"up", "Up"}}
 local HEALTH_TEXTS = {{"none", "None"}, {"number", "Number"}, {"percent", "Percent"}, {"both", "Number and percent"}}
--- Warlock Tools Forever's tracker settings, moved here (John, via the lead,
+-- Warlock Tools Forever's tracker settings, moved here (Dyre, via the lead,
 -- 2026-11-20: "This includes DoT Colors, tracker panels, etc."), with WTF's
 -- labels, so a WTF player finds them by the same names.
 local PANEL_NAMES = {{"target", "Target"}, {"focus", "Focus"}, {"list", "Others"}}
@@ -47,7 +47,7 @@ local function HasSettingsAPI()
     return true
 end
 
--- Settings sections (Dyre's Toolkit 2.17.0; John, 2026-11-26: a class AddOn
+-- Settings sections (Dyre's Toolkit 2.17.0; Dyre, 2026-11-26: a class AddOn
 -- "should surface every setting in the wrapped addon's settings, and just
 -- pass-through the setting to the wrapped addon"). One builder per section
 -- draws its rows on our own page and on a host's page (Warlock Tools Forever,
@@ -82,7 +82,7 @@ end
 
 -- Under parent (indented) when the parent is on this page, and greyed while
 -- predicate is false. Every predicate checks the whole chain of switches above
--- the row (John, 2026-11-27: "when the top-level is off, the settings that are
+-- the row (Dyre, 2026-11-27: "when the top-level is off, the settings that are
 -- controlling a disabled feature should be disabled too"): the client greys a
 -- child only by its own parent, so a grandchild stayed active, and a host's
 -- sub-page has no top switch at all.
@@ -145,7 +145,7 @@ local function Nest(child, parent, predicate, also)
     return child
 end
 
--- A button row that can be greyed: its label greys with its button (John,
+-- A button row that can be greyed: its label greys with its button (Dyre,
 -- 2026-11-27: "the inconsistent label enable/disable"; on WoW: Forever a
 -- button row greys only its button). Dyre's Toolkit GreyButtonLabel,
 -- feature-tested.
@@ -184,7 +184,7 @@ end
 -- greyed; one that never applies to this character is not added. A test fails
 -- on any AddShownPredicate call. Not the cause of the Options search error
 -- "ADDON FORBIDDEN: IsUserOAuthed()": that is a Blizzard bug any
--- vertical-layout AddOn settings page triggers (John's taint log, 2026-11-27;
+-- vertical-layout AddOn settings page triggers (Dyre's taint log, 2026-11-27;
 -- QuestieTrace gives it too, with every Dyre's AddOn off).
 local function ForLook(initializer, predicate)
     if initializer and type(initializer.AddModifyPredicate) == "function" then
@@ -250,7 +250,7 @@ local function Choice(category, variable, name, table, key, default, choices, to
     return Switch(Settings.CreateDropdown(category, setting, Options, tooltip), variable)
 end
 
--- The Toolkit's gold mark at the slider's default (John, 2026-11-21: "set
+-- The Toolkit's gold mark at the slider's default (Dyre, 2026-11-21: "set
 -- notches on the sliders default values"). range = {min, max, default}.
 local function DefaultTick(initializer, range)
     if initializer and DDT.toolkit and type(DDT.toolkit.AddDefaultTick) == "function" then
@@ -276,7 +276,7 @@ local function Slider(category, variable, name, table, key, default, low, high, 
     local options = Settings.CreateSliderOptions(low, high, 1)
     if type(MinimalSliderWithSteppersMixin) == "table" and type(options.SetLabelFormatter) == "function" then
         -- Always a number: with no formatter the slider shows no value, and a
-        -- thumb at 3 of 0-20 reads as 0 (John's Outline width, 2026-11-21).
+        -- thumb at 3 of 0-20 reads as 0 (Dyre's Outline width, 2026-11-21).
         options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, label or DDT.WholeLabel)
     end
     return DefaultTick(Settings.CreateSlider(category, setting, options, tooltip),
@@ -342,7 +342,7 @@ local function Chill() return DDT.db.wintersChill end
 local function Predict() return DDT.db.predict end
 local function Control() return DDT.db.control end
 
--- The Mage's frozen and chilled arcs (Frost.lua; John, 2026-11-18). This
+-- The Mage's frozen and chilled arcs (Frost.lua; Dyre, 2026-11-18). This
 -- AddOn's own: never greyed for a Tools AddOn, which has none.
 local function FrostSection(category, layout)
     if DDT.class ~= "MAGE" or not DDT.frostArcs then
@@ -360,7 +360,7 @@ local function FrostSection(category, layout)
         "The size of the arcs.", DDT.RefreshFrost), master, On)
 end
 
--- Cues the player has not learned (John, 2026-11-27: "I expect to see every
+-- Cues the player has not learned (Dyre, 2026-11-27: "I expect to see every
 -- setting available for warlocks, but only enabled if I have it. Not a
 -- generic banner"): every row stays, greyed while known() is false, its
 -- tooltip ending as the Toolkit's proc rows do. The tooltip is a function, so
@@ -378,9 +378,9 @@ local function NeedsKnown(initializer, known)
     return initializer
 end
 
--- The Mage's Winter's Chill arc (Frost.lua; John, 2026-11-22: "add a
+-- The Mage's Winter's Chill arc (Frost.lua; Dyre, 2026-11-22: "add a
 -- similar halo above the nameplate ... with up to 5 cells (one per charge)").
--- Greyed without the Winter's Chill talent (John, 2026-11-23: "make sure this
+-- Greyed without the Winter's Chill talent (Dyre, 2026-11-23: "make sure this
 -- only shows if the player has the talent for it"). Every change applies at
 -- once.
 local function ChillSection(category, layout)
@@ -437,7 +437,7 @@ local function ChillSection(category, layout)
         Tip("Puts the Winter's Chill settings back to their defaults."))), known)
 end
 
--- The Warlock's Demonic Brand pentagram (Frost.lua; John, via the lead,
+-- The Warlock's Demonic Brand pentagram (Frost.lua; Dyre, via the lead,
 -- 2026-11-21: "Make it a glowing red pentagram that renders above the
 -- nameplate, and make it so the size and height can be adjusted"). Only
 -- where the client knows the debuff (Forever); greyed without the talent
@@ -504,7 +504,7 @@ local function PanelTrackerSize(category, variable, panel, tooltip, onChange)
     return DefaultTick(Settings.CreateSlider(category, setting, options, tooltip), spec)
 end
 
--- The Panels section (the Toolkit's TRACKER_PANEL_OPTIONS; John, 2026-11-21:
+-- The Panels section (the Toolkit's TRACKER_PANEL_OPTIONS; Dyre, 2026-11-21:
 -- "The panel settings need to be organized by the panel they control, and
 -- each needs it's own config (size, border width, etc.) In the "Panels"
 -- section, with a sub-section heading for Target, Focus, and Other"; "The
@@ -613,7 +613,7 @@ end
 -- under it when "tracker" drew it on the same page (our own DoTs page).
 local masters = setmetatable({}, {__mode = "k"})
 
--- Which part of a section to draw (SETTINGS_SECTIONS_VERSION 3; John,
+-- Which part of a section to draw (SETTINGS_SECTIONS_VERSION 3; Dyre,
 -- 2026-11-27: "the top-level disable for each section should be on the
 -- top-level MTF panel"): "master" only the section's top switch (a host's top
 -- page), "rest" everything else (the host's sub-page), "all" both (our own
@@ -734,7 +734,7 @@ local function TrackerSection(category, layout, ctx)
     end, "Puts this look's sizes and name position back to their defaults."), On, master)
     end
     -- Hide empty DoT slots (treadpool, a player, 2026-11-17: "Would be cleaner
-    -- if it only showed the DoTs that are actively ticking"; John: "Yes, build
+    -- if it only showed the DoTs that are actively ticking"; Dyre: "Yes, build
     -- it"): only with a Toolkit that has it (TRACKER_HIDE_EMPTY).
     if DDT.toolkit and DDT.toolkit.TRACKER_HIDE_EMPTY == true then
         Nest(OnlyWhenOurs(Flag(category, "DDT_DOTS_HIDE_EMPTY", "Hide empty DoT slots", Dots, "hideEmpty", false,
@@ -743,7 +743,7 @@ local function TrackerSection(category, layout, ctx)
     end
     if not perPanel then
     -- Show or hide each panel (a player, 2026-11-19: "Is there a way to
-    -- disable the target dot window or hide it?"; John: "a 3 panels toggle
+    -- disable the target dot window or hide it?"; Dyre: "a 3 panels toggle
     -- show/off, default to show. A checkbox is fine for now."): only with a
     -- Toolkit that has it (TRACKER_PANELS). The tracker reads it live.
     if DDT.toolkit and type(DDT.toolkit.TRACKER_PANELS) == "table" then
@@ -757,7 +757,7 @@ local function TrackerSection(category, layout, ctx)
     end
     -- GitHub issue 1 (a player, 2026-11-20: "When a target is selected, a
     -- frame appears with a purple border. I'd like to hide all of that and only
-    -- show the debuff bars."; John: "Build parts 1 and 2"). The frame: only
+    -- show the debuff bars."; Dyre: "Build parts 1 and 2"). The frame: only
     -- with a Toolkit that has it (TRACKER_FRAME). The outline: TRACKER_OUTLINE.
     if DDT.toolkit and DDT.toolkit.TRACKER_FRAME == true then
         Nest(OnlyWhenOurs(Flag(category, "DDT_DOTS_FRAME", "Show panel frame", Dots, "frame", true,
@@ -817,7 +817,7 @@ local function TrackerSection(category, layout, ctx)
             "curseMarker", true, "Shows a letter on the Curse slot for that mob's best curse: T Tongues, E "
                 .. "Elements, W Weakness.", DDT.ApplySmartCurse), "dots"),
             mode, function() return DDT.db.dots.enabled and DDT.db.dots.curseMode == "smart" end)
-        -- "! Curse": the DoT tracker's, not crowd control's (John, 2026-11-27:
+        -- "! Curse": the DoT tracker's, not crowd control's (Dyre, 2026-11-27:
         -- "Keep ! Curse separate").
         Nest(OnlyWhenOurs(Flag(category, "DDT_DOTS_CURSE_MACRO", "Keep the \"! Curse\" macro", Dots, "curseMacro",
             true, "Keeps a \"! Curse\" macro that casts the smart curse. Off deletes it.", DDT.ApplyCurseMacro),
@@ -850,7 +850,7 @@ local function TrackerSection(category, layout, ctx)
         Nest(OnlyWhenOurs(Choice(category, "DDT_PREDICT_OUTLINE", "Block outline", Predict, "outline", "solid",
             OUTLINES, "Draws a thin line around the block.", Changed), "dots"),
             predict, PredictOn)
-        -- Where DIES goes (John, 2026-11-09): target and focus frames, then nameplates.
+        -- Where DIES goes (Dyre, 2026-11-09): target and focus frames, then nameplates.
         local function DiesOn() return DDT.db.predict.enabled and DDT.db.predict.dies end
         local function PlateDiesOn() return DiesOn() and DDT.db.predict.plates end
         local range = DDT.DIES_OFFSET
@@ -967,9 +967,9 @@ end
 
 -- "cues": this AddOn's own marks on enemy nameplates for a debuff (the
 -- Mage's frozen, chilled, and Winter's Chill arcs; the Warlock's Demonic
--- Brand). Hosts draw it on their "Procs" page (John, 2026-11-27: "add all
+-- Brand). Hosts draw it on their "Procs" page (Dyre, 2026-11-27: "add all
 -- the Warlock procs/alerts"). Each cue has its own heading, also there (no
--- "Debuff Cues" heading above them: John, 2026-11-27). No single top switch:
+-- "Debuff Cues" heading above them: Dyre, 2026-11-27). No single top switch:
 -- each cue has its own Show.
 local function CuesSection(category, layout, ctx)
     if Part(ctx) == "master" or (ctx.class ~= nil and ctx.class ~= DDT.class) or not HasCues() then
@@ -1033,7 +1033,7 @@ local function ControlSection(category, layout, ctx)
     local spells = DDT.classData.control
     local master = part == "all" and EnableRow() or Virtual("DDT_CONTROL")
     local function On() return DDT.db.control.enabled end
-    -- Everything follows the switch (John, 2026-11-27: "if the polymorph
+    -- Everything follows the switch (Dyre, 2026-11-27: "if the polymorph
     -- bar/macro master switch is off, disable all the functionality, not just
     -- the bar"; Toolkit 2.17.0 Control.lua: off sends no messages and deletes
     -- the macros), so every row is under it; the markers are the macros'.

@@ -180,7 +180,7 @@ over, your bar's settings are copied here once.
 | Warrior | Rend | Hamstring; Intimidating Shout (message only) |
 | Paladin | none | Turn Undead, Repentance |
 
-**Tested in game:** Hunter's Serpent Sting on WoW: Forever (John,
+**Tested in game:** Hunter's Serpent Sting on WoW: Forever (Dyre,
 2026-11-14). The Warlock and Mage parts are the same engine code as Warlock
 Tools Forever's and Mage Tools Forever's. **Not yet checked in game:** every
 other class spell above, its spell IDs, and its durations. TESTING.md lists
