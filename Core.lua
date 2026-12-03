@@ -345,6 +345,42 @@ local function SanitizeOrder(value, slots)
     return order
 end
 
+-- Side-effect DoTs (Dyre's Toolkit ClassData `rider`; Dyre, 2026-12-02: "We
+-- should mark un-track-worthy dots as such, for any spell we decide shouldn't
+-- be tracked, and if the player has no trackable dot's, don't render the
+-- trackers at all; not an empty one."). One rule for every class.
+DDT.RIDERS_RELOAD = "Side-effect DoTs: type /reload to apply."
+
+-- Whether any DoT slot is a rider: then "Side-effect DoTs" is offered.
+function DDT.HasRiders(slots)
+    if type(slots) ~= "table" then
+        return false
+    end
+    for _, slot in ipairs(slots) do
+        if slot.rider then
+            return true
+        end
+    end
+    return false
+end
+
+-- The slots the DoT tracker shows: the DoTs you keep up, plus the riders
+-- when `riders` is on. Empty for a class whose DoTs are all riders (a Mage)
+-- while it is off: then no tracker is made.
+function DDT.TrackedSlots(slots, riders)
+    slots = type(slots) == "table" and slots or {}
+    if riders == true then
+        return slots
+    end
+    local kept = {}
+    for _, slot in ipairs(slots) do
+        if not slot.rider then
+            kept[#kept + 1] = slot
+        end
+    end
+    return kept
+end
+
 -- The saved settings, repaired; classData is your class's ClassData table
 -- (nil: no table for your class, and only the generic keys are kept).
 function DDT.SanitizeDB(db, classData)
@@ -357,7 +393,7 @@ function DDT.SanitizeDB(db, classData)
     local panelOpacity = type(dots.panelOpacity) == "table" and dots.panelOpacity or {}
     local sections = type(dots.sections) == "table" and dots.sections or {}
     local clean = {
-        enabled = Bool(dots.enabled, true), theme = Choice(dots.theme, {"compact", "bars"}, "bars"),
+        enabled = Bool(dots.enabled, true), riders = Bool(dots.riders, false), theme = Choice(dots.theme, {"compact", "bars"}, "bars"),
         sizes = {compact = SanitizeSizes("compact", sizes.compact), bars = SanitizeSizes("bars", sizes.bars)},
         order = SanitizeOrder(dots.order, slots), health = Bool(dots.health, false),
         healthText = Choice(dots.healthText, DDT.HEALTH_TEXTS, "none"), position = Place(dots.position),

@@ -193,6 +193,71 @@ character knows, at its best rank; none for a spell it does not know.
   it); the saved value is kept and repaired either way.
   `DDT.TOOLKIT_VERSION` stays 2.9.1: the gate hides only the Grow settings
   on 2.9.1, and the rest works (lead, 2026-11-14, at the 2.9.2 release).
+- Side-effect DoTs (Dyre, 2026-12-01: Mages read the tracker as "cast
+  this on my target"; "there's a difference between a DoT as extra damage
+  to a nuke vs. when you have to maintain a DoT on something"; then
+  2026-12-02, replacing the Mage-only "Off by default": "We should mark
+  un-track-worthy dots as such, for any spell we decide shouldn't be
+  tracked, and if the player has no trackable dot's, don't render the
+  trackers at all; not an empty one."). One rule for every class, no Mage
+  exception. Dyre's Toolkit ClassData marks riders (`rider = true`: Mage
+  Fireball, Pyroblast, Frostfire Bolt; Priest Holy Fire; Druid Entangling
+  Roots and Pounce). Core.lua: `DDT.HasRiders(slots)` (any slot a rider),
+  `DDT.TrackedSlots(slots, riders)` (the unmarked slots, plus riders when
+  on). `dots.riders` (default false, in SanitizeDB and the profile).
+  `dots.enabled` defaults to true for every class, and a saved Enable is
+  never rewritten; the draft's `ridersSeen` key is dropped by SanitizeDB.
+  Engines.lua CreateDots: the predictor is always made (DotPredict reads the
+  class table, so damage to come and DIES still count riders); when
+  TrackedSlots is empty (a Mage with riders off) `DDT.nothingTracked = true`
+  and no DoT tracker and no plate dots are made, so no panels, no frames,
+  and no `dots:<CLASS>` claim (chosen over claiming with an empty tracker:
+  nothing to hide or keep hidden, and a Tools AddOn's claim still shows in
+  KindStatus). `DDT.KindStatus("dots")` stays "ours" in that case (not
+  "none"), so the pages and host sections keep every row. Options.lua: the
+  tracker's own rows use OnlyWhenOurs kind "tracker" (greyed while
+  `nothingTracked`; listed and greyed, never hidden) and watch
+  `DDT_DOTS_RIDERS` (WatchSettings), so they come alive with it; a
+  riders-only class's page starts with `RIDERS_ONLY` (two heading lines,
+  true whether the switch is on or off: the page is built once) and its
+  Enable tooltip has one more sentence; Damage to come stays "dots"
+  (active). Row "Side-effect DoTs" (`DDT_DOTS_RIDERS`, after Theme, for any
+  class with a rider) is nested under Enable with the predicate
+  `nothingTracked or enabled`, so a saved Enable off cannot lock the way
+  back. `/ddt debug` says `tracker none: ...`.
+  Live apply (Dyre, 2026-12-02, after his test on a Mage: "I expected
+  toggling this button to re-enable the disabled trackers. It didn't."):
+  the row calls `DDT.ApplyRiders` (Engines.lua). With the Toolkit's
+  `TRACKER_SET_SLOTS` (`DDT.LiveRiders()`), through `OutOfCombat
+  ("DyresDebuffTracker:riders")` (secure frames; in combat at
+  PLAYER_REGEN_ENABLED; no popup): the live tracker gets
+  `tracker:SetSlots(slots)` (empty for a Mage with it off), or, with no
+  tracker yet, `CreateTracker(slots)` makes it (the panels show at once);
+  then `nothingTracked`, `RefreshDots(true)`, and `Settings.NotifyUpdate`
+  for each `DDT.ridersVariables` (the row's variable on our page and on a
+  host's). Without the flag: `DDT.RIDERS_RELOAD` ("type /reload to
+  apply"). Dyre's Toolkit 2.22.0 has both the rider marks and SetSlots
+  (built by the lead from the shared notes' ddt-tracker-setslots-spec.md:
+  SetSlots goes through OutOfCombat, keeps the named frames, tracked mobs,
+  and `store.order`; `Refresh` claims only with `#SLOTS > 0`;
+  CreateDotTracker still refuses an empty list, so DDT makes it lazily).
+  Tests: the live test runs the real SetSlots when the loaded Toolkit has
+  the flag (../DyresToolkit), and checks the claim going and coming; on a
+  copy without it `LiveSlots` puts in a stand-in that
+  records the keys. The reload case takes the flag away on purpose.
+  Page order, one for every class (Dyre, 2026-12-02: "the predictive dots
+  are below a pile of grey, disabled features that a user probably won't
+  ever scroll through, because it looks like everything is off"): Enable,
+  Theme, Side-effect DoTs, Hide empty DoT slots, Damage to come (its rows
+  and DIES places), then the sizes ("Tracker size" heading, older Toolkit)
+  or Panels, then the Curse slot; the same builder draws WTF's page.
+  Headings do not wrap (Dyre's screenshot: the line was cut at the page's
+  edge): `Heading` takes a list of lines, each at most `DDT.HEADING_MAX`
+  (70) characters; a test checks every heading on the Warlock, Mage,
+  Priest, and WTF-owner pages. "Each DoT" still lists
+  every slot. With a Toolkit without riders nothing is marked and every class
+  tracks as before (a test strips the marks); `DDT.TOOLKIT_VERSION` stays
+  2.9.1.
 - Hide empty DoT slots (treadpool, a player, 2026-11-17: "Would be
   cleaner if it only showed the DoTs that are actively ticking"; Dyre:
   "Yes, build it"): `db.dots.hideEmpty`, boolean, default false, repaired
@@ -695,7 +760,7 @@ character knows, at its best rank; none for a spell it does not know.
   and its contract is still 2. An unreadable version is let through.
 - No byte-for-byte copy tests of toolkit files (Dyre, 2026-10-30): the
   suite loads ../DyresToolkit when it is there, else (CI, or
-  DDT_TOOLKIT_COPY=1) the copy of Toolkit v2.17.0 in tests/toolkit. The copy
+  DDT_TOOLKIT_COPY=1) the copy of Toolkit v2.22.0 in tests/toolkit. The copy
   may lag; refresh it from the Toolkit's release tag when DDT needs newer
   toolkit behavior.
 - Use the toolkit's shared code; never copy it here: `CreateAuraContainer`

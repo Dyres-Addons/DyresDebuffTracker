@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.0
+### Other changes
+
+- Fireball, Pyroblast, Frostfire Bolt, Holy Fire, Entangling Roots, and Pounce are left out of the DoT tracker now, because you cast them for the hit, the root, or the stun, not to keep a DoT up. Some Mages read the tracker as a "cast this on your target" list, and it shouldn't be one.
+- A Mage then has no DoTs to track, so the tracker doesn't show at all, not even as an empty box. Damage to come and DIES still count those DoTs.
+- Want them back? Turn on "Side-effect DoTs" on the DoT Tracker page. The tracker shows them right away, no /reload. If you're in a fight, it waits until the fight ends.
+- The three changes above need Dyre's Toolkit 2.22.0, so update it too. With an older Toolkit, the tracker works as it did before.
+- Damage to come now sits right under Side-effect DoTs on the DoT Tracker page, above the panel settings, so you don't have to scroll past a page of grey rows to find it.
+
 ## 1.8.5
 
 ### Fixes

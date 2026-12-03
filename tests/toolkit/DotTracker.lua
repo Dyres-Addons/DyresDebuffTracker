@@ -82,6 +82,8 @@ DyresToolkit.TRACKER_PANELS = {"target", "focus", "list"}
 -- needs ApplyPanelColors (at once, also in combat). Owners check this flag
 -- before they offer the setting.
 DyresToolkit.TRACKER_FRAME = true
+-- tracker:SetSlots(slots) (2.22.0): new slots for a live tracker.
+DyresToolkit.TRACKER_SET_SLOTS = 1
 -- Per-panel settings (unreleased; Dyre, 2026-11-21: "The panel settings need
 -- to be organized by the panel they control, and each needs it's own config
 -- (size, border width, etc.)"; "The show mob health checkbox, and text
@@ -108,6 +110,10 @@ local AURA_FILTER = "HARMFUL|PLAYER"
 local BROWN = {0.28, 0.16, 0.07, 0.85}
 local PLACEHOLDER_ALPHA = 0.3
 local DEFAULT_POINT = {"CENTER", "CENTER", -260, 120}
+-- The panels' labels while frames are unlocked (2.20.0; Dyre, 2026-11-28:
+-- "A lot of the WTF widgets (DoT trackers, CC Bars) do not have any label at
+-- all"): the owner's short form and the panel's name, as its settings say.
+local SECTION_LABELS = {target = "Target", focus = "Focus", list = "Others"}
 local SAMPLE_NAMES = {target = "Target (sample)", focus = "Focus (sample)",
     list = {"Another mob (sample)", "One more mob (sample)"}}
 local PINNED = {
@@ -1195,6 +1201,14 @@ function DyresToolkit.CreateDotTracker(spec)
             for _, key in ipairs({"target", "focus"}) do
                 tracker.sections[key]:SetShown(Enabled() and PanelShown(key))
             end
+            for key, label in pairs(tracker.sectionLabels or {}) do
+                if type(label.text.SetShown) == "function" then
+                    label.text:SetShown(samples)
+                end
+                if samples and label.place then
+                    label.place()
+                end
+            end
         end)
     end
 
@@ -1943,9 +1957,40 @@ function DyresToolkit.CreateDotTracker(spec)
 
     -- The lock, the switch, or the owner changed: visibility and layout.
     function tracker:Refresh()
-        DyresToolkit.SetOwnerEnabled(kind, spec.addon, store.enabled ~= false)
+        DyresToolkit.SetOwnerEnabled(kind, spec.addon, store.enabled ~= false and #SLOTS > 0)
         ApplyPinnedVisibility()
         Layout()
+    end
+
+    -- TRACKER_SET_SLOTS (2.22.0; Dyre, 2026-12-02: Side-effect DoTs must
+    -- apply at once): new slots for this tracker, the same named frames.
+    -- Out of combat (in combat, when it ends; the last call wins): the slot
+    -- index, the smart curse slot, the spell sets, and the rows are rebuilt,
+    -- keeping the tracked mobs and store.order. No slots: the claim is off,
+    -- so nothing draws, also while unlocked.
+    local slotsKey = {}
+    function tracker:SetSlots(slots)
+        if type(slots) ~= "table" then
+            return false
+        end
+        DyresToolkit.OutOfCombat(slotsKey, function()
+            SLOTS = slots
+            SLOT_INDEX = {}
+            SMART_SLOT = nil
+            for index, slot in ipairs(SLOTS) do
+                SLOT_INDEX[slot.key] = index
+                if type(slot.smart) == "table" then
+                    SMART_SLOT = slot
+                end
+            end
+            BuildSpellSets()
+            tracker:Refresh()
+            BuildRows()
+            if spec.onSpellsChanged then
+                spec.onSpellsChanged()
+            end
+        end)
+        return true
     end
 
     -- A theme, size, health, order, slot color, or panel opacity change: the
@@ -2097,6 +2142,15 @@ function DyresToolkit.CreateDotTracker(spec)
         frame:SetClampedToScreen(true)
         frame:EnableMouse(false)
         tracker.sections[key] = frame
+        if type(frame.CreateFontString) == "function" and type(DyresToolkit.SetOutlineLabel) == "function" then
+            local text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            tracker.sectionLabels = tracker.sectionLabels or {}
+            tracker.sectionLabels[key] = {text = text, place = DyresToolkit.SetOutlineLabel(frame, frame, text,
+                {addon = spec.addon, name = SECTION_LABELS[key], locked = Locked, gap = 4})}
+            if type(text.SetShown) == "function" then
+                text:SetShown(not Locked())
+            end
+        end
         if movable.register then
             movable.register(frame, function(position)
                 if type(store.sections) ~= "table" then

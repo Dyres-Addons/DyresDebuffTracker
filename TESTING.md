@@ -8,7 +8,7 @@ checks in the client. Mock tests do not prove in-client behavior.
 - `tests/run.lua` (Lua 5.1 mocks), run from this folder:
   `../WarlockToolsForever/.tools/luarocks-3.13.0-win32/win32/lua5.1/bin/lua5.1.exe tests/run.lua`.
   It loads Dyre's Toolkit's real files from `../DyresToolkit`, else (CI, or
-  `DDT_TOOLKIT_COPY=1`) the Toolkit v2.17.0 copy in `tests/toolkit`.
+  `DDT_TOOLKIT_COPY=1`) the Toolkit v2.22.0 copy in `tests/toolkit`.
 - The release tooling's Python tests: `python -m unittest discover -s tests
   -p "test_*.py"`, and `python scripts/build_release.py --output dist`.
 - Dyre's Toolkit's own suite (`../DyresToolkit/tests/run.lua`) holds the
@@ -16,6 +16,43 @@ checks in the client. Mock tests do not prove in-client behavior.
   durations, tick intervals, flags) and the finisher, late-start, mask,
   trap, and no-base-damage cases.
 - `luac5.1 -p` on every Lua file.
+- The side-effect DoT tests run on ../DyresToolkit and on the copy in
+  `tests/toolkit` (Toolkit v2.22.0, with the `rider` marks and `SetSlots`).
+  The "no rider marks" test strips the marks, and the reload test takes
+  `SetSlots` away, on purpose.
+
+## In-client checks: side-effect DoTs (needs Dyre's Toolkit 2.22.0)
+
+- [ ] Mage, default settings, after a full login: no Target, Focus, or Others
+      panel, no DoT dots on nameplates, nothing after a Fireball. The purple
+      block and DIES still show for Fireball's DoT. The Polymorph bar, the
+      frozen, chilled, and Winter's Chill arcs work as before.
+- [ ] Mage: the DoT Tracker page starts with two lines, "Your DoTs are all
+      side effects of other spells." and "Turn on Side-effect DoTs to track
+      them.", both whole (not cut at the page's edge); Enable, Theme, and the
+      panel rows are greyed; "Side-effect DoTs" and Damage to come are
+      active. `/ddt debug` shows `tracker none: ...`.
+- [ ] Every page: no heading runs past the page's right edge (Warlock,
+      Mage, Priest; Warlock with Warlock Tools Forever's own tracker on).
+- [ ] Order on the DoT Tracker page (every class, and WTF's DoT Tracker
+      page): Enable, Theme, Side-effect DoTs, Hide empty DoT slots, Damage to
+      come with its DIES rows, then Panels, then the Curse slot.
+- [ ] Needs Dyre's Toolkit 2.22.0 (`TRACKER_SET_SLOTS`). Mage: turn on "Side-effect
+      DoTs" out of combat: the Target, Focus, and Others panels show at
+      once, with Fireball, Pyroblast, and Frostfire Bolt; the greyed rows
+      come alive while the page is open; no /reload line. Turn it off: the
+      panels go and the rows grey again. No error, no taint line.
+- [ ] The same in combat: nothing changes until the fight ends, then it
+      applies; no popup.
+- [ ] With a Toolkit without `TRACKER_SET_SLOTS`: one chat line asks for
+      /reload, and the change shows after it.
+- [ ] Mage with "Enable DoT tracker" off from before: "Side-effect DoTs" is
+      still active.
+- [ ] Priest: Shadow Word: Pain and Devouring Plague show; Holy Fire comes
+      and goes with "Side-effect DoTs", live. Druid: Entangling Roots and
+      Pounce the same way; Entangling Roots stays on the crowd-control bar.
+- [ ] Warlock: no "Side-effect DoTs" row, and every DoT shows as before.
+- [ ] Mage Tools Forever's pages: the Mage's tracker rows read the same.
 
 ## In-client checks: frozen and chilled arcs (Mage)
 

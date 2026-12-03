@@ -2,7 +2,7 @@
 --   lua5.1 tests/run.lua
 -- It loads Dyre's Toolkit's real files from ../DyresToolkit when that folder
 -- is there; else (as in CI, which has only this repository, or with
--- DDT_TOOLKIT_COPY=1) from the copy in tests/toolkit (Toolkit v2.17.0). The
+-- DDT_TOOLKIT_COPY=1) from the copy in tests/toolkit (Toolkit v2.22.0). The
 -- copy may lag; the tests check behavior, never that the two match.
 
 if _VERSION ~= "Lua 5.1" then
@@ -315,6 +315,10 @@ local function fixture(options)
                 local setting = {category = category.name, variable = variable, name = name, get = get, set = set,
                     default = default}
                 state.settings[variable] = setting
+                -- The order rows are added in (page order on one category).
+                state.order = state.order or {}
+                state.order[#state.order + 1] = variable
+                setting.index = #state.order
                 return setting
             end,
             CreateCheckbox = function(_, setting, tooltip)
@@ -518,7 +522,9 @@ test("a Warlock Tools Forever that claims wins by priority, and DDT's pages say 
 end)
 
 test("a Mage gets the Polymorph bar and macro, the Fireball DoTs, and no Focus box", function()
-    local state = fixture({class = "MAGE", className = "Mage", book = {{118, "Polymorph"}, {133, "Fireball"}}})
+    -- With Side-effect DoTs on (the Mage's default has no tracker: the test below).
+    local state = fixture({class = "MAGE", className = "Mage", book = {{118, "Polymorph"}, {133, "Fireball"}},
+        saved = {dots = {riders = true}}})
     local ddt = state.ddt
     assert(ddt.dotTracker and ddt.predictor, "Fireball, Pyroblast, and Frostfire Bolt")
     equal(ddt.dotTracker:KnowsSlot("fireball"), true)
@@ -529,6 +535,300 @@ test("a Mage gets the Polymorph bar and macro, the Fireball DoTs, and no Focus b
     equal(state.macros[1].name, "! Polymorph")
     contains(state.macros[1].body, "Polymorph")
     equal(state.heading("Your class has no DoTs here yet"), nil)
+end)
+
+-- Side-effect DoTs (Toolkit ClassData `rider`; Dyre, 2026-12-01: "Off by
+-- default, opt-in"). Skipped on a Toolkit copy without riders.
+local function TrackerKeys(state)
+    local keys = {}
+    for _, slot in ipairs(state.ddt.dotTracker:OrderedSlots()) do
+        keys[#keys + 1] = slot.key
+    end
+    return table.concat(keys, ",")
+end
+
+local function HasRiderData(state)
+    for _, slot in ipairs(state.ddt.classData.dots or {}) do
+        if slot.rider then return true end
+    end
+    return false
+end
+
+-- Whether a row is active (every modify predicate true).
+local function RowActive(setting)
+    local initializer = setting.initializer or setting
+    return initializer.modify == nil or initializer.modify() == true
+end
+
+-- A Toolkit from before `rider` (lead, 2026-12-02): every mark taken away.
+local function NoRiders(state)
+    local toolkit = state.toolkit
+    local ClassSpells = toolkit.ClassSpells
+    toolkit.ClassSpells = function(...)
+        local data = ClassSpells(...)
+        for _, slot in ipairs(type(data) == "table" and data.dots or {}) do
+            slot.rider = nil
+        end
+        return data
+    end
+end
+
+local MAGE_BOOK = {{118, "Polymorph"}, {133, "Fireball"}}
+
+test("side-effect DoTs: one rule for every class; nothing to track, no tracker at all", function()
+    local mage = fixture({class = "MAGE", className = "Mage", book = MAGE_BOOK})
+    if not HasRiderData(mage) then
+        return
+    end
+    local ddt, s = mage.ddt, mage.settings
+    -- A Mage's DoTs are all side effects: no tracker, no frames, no plate dots, no claim.
+    equal(ddt.db.dots.enabled, true, "the saved Enable is never changed")
+    equal(ddt.nothingTracked, true)
+    equal(ddt.dotTracker, nil, "no tracker")
+    equal(ddt.plateDots, nil, "no nameplate dots")
+    for _, name in ipairs({"DyresDebuffTrackerTarget", "DyresDebuffTrackerFocus", "DyresDebuffTrackerList"}) do
+        equal(mage.named[name], nil, name)
+    end
+    equal(mage.toolkit.KindOwner("dots:MAGE"), nil, "no dots:MAGE claim")
+    -- Damage to come, crowd control, and the cues still run.
+    assert(ddt.predictor, "damage to come and DIES")
+    assert(ddt.controlTracker, "the Polymorph bar")
+    equal(ddt.KindStatus("dots"), "ours")
+    -- The settings stay listed: the tracker's rows greyed, the way back active.
+    assert(mage.heading("Your DoTs are all side effects of other spells."), "the page says why")
+    assert(mage.heading("Turn on Side-effect DoTs to track them."))
+    equal(RowActive(s.DDT_DOTS), false, "Enable greyed")
+    contains(s.DDT_DOTS.tooltip, "Side-effect DoTs")
+    equal(RowActive(s.DDT_DOTS_THEME), false, "the tracker's rows greyed")
+    equal(RowActive(s.DDT_DOTS_PLATES), false, "the nameplate dots greyed")
+    equal(RowActive(s.DDT_PREDICT), true, "damage to come stays active")
+    local row = s.DDT_DOTS_RIDERS
+    assert(row, "a Mage gets the Side-effect DoTs row")
+    equal(RowActive(row), true, "the way back is active")
+    contains(row.tooltip, "Fireball, Pyroblast, and Frostfire Bolt")
+    -- A Toolkit without TRACKER_SET_SLOTS (taken away here on purpose): the
+    -- change waits for a reload. The live path has its own test below.
+    local old = fixture({class = "MAGE", className = "Mage", book = MAGE_BOOK,
+        before = function(state) state.toolkit.TRACKER_SET_SLOTS = nil end})
+    equal(old.ddt.LiveRiders(), false)
+    old.settings.DDT_DOTS_RIDERS.set(true)
+    assert(old.said("type /reload to apply"), "one line asks for a reload")
+    equal(old.ddt.dotTracker, nil, "nothing changes before the reload")
+    -- A saved Enable off does not lock the way back.
+    local off = fixture({class = "MAGE", className = "Mage", book = MAGE_BOOK, saved = {dots = {enabled = false}}})
+    equal(off.ddt.db.dots.enabled, false, "kept as saved")
+    equal(RowActive(off.settings.DDT_DOTS_RIDERS), true)
+    -- With Side-effect DoTs on: the tracker with all three.
+    local on = fixture({class = "MAGE", className = "Mage", book = MAGE_BOOK, saved = {dots = {riders = true}}})
+    assert(on.ddt.dotTracker and on.ddt.plateDots, "the tracker and its plate dots")
+    assert(on.named.DyresDebuffTrackerTarget, "the Target panel")
+    equal(TrackerKeys(on), "fireball,pyroblast,frostfire")
+    equal(on.ddt.nothingTracked, nil)
+    equal(RowActive(on.settings.DDT_DOTS_THEME), true)
+    -- A saved `ridersSeen` from the earlier draft is dropped.
+    equal(fixture({class = "MAGE", className = "Mage", saved = {dots = {ridersSeen = true}}}).ddt.db.dots.ridersSeen,
+        nil)
+    -- A Warlock keeps every DoT and has no row.
+    local warlock = fixture()
+    equal(warlock.ddt.db.dots.enabled, true)
+    equal(warlock.settings.DDT_DOTS.default, true)
+    equal(warlock.settings.DDT_DOTS_RIDERS, nil, "no marked DoT, no row")
+    -- A Priest: Holy Fire is left out by default; the rest is tracked.
+    local book = {{589, "Shadow Word: Pain"}, {14914, "Holy Fire"}}
+    local priest = fixture({class = "PRIEST", className = "Priest", book = book})
+    equal(priest.ddt.db.dots.enabled, true)
+    equal(priest.ddt.db.dots.riders, false, "off by default")
+    equal(TrackerKeys(priest), "pain,plague", "Holy Fire is not tracked")
+    equal(priest.settings.DDT_DOTS_RIDERS.default, false)
+    contains(priest.settings.DDT_DOTS_RIDERS.tooltip, "Also tracks Holy Fire,")
+    local back = fixture({class = "PRIEST", className = "Priest", book = book, saved = {dots = {riders = true}}})
+    equal(TrackerKeys(back), "pain,plague,holyfire", "after the reload")
+    -- The profile carries it.
+    equal(priest.ddt.ProfileSettings({dots = {riders = true}}).dots.riders, true)
+    equal(priest.ddt.ProfileSettings({dots = {riders = "yes"}}).dots.riders, false, "repaired")
+    -- A saved Enable is never changed, by any class.
+    for _, saved in ipairs({true, false}) do
+        for _, who in ipairs({{"MAGE", "Mage"}, {"PRIEST", "Priest"}, {"WARLOCK", "Warlock"}}) do
+            local db = fixture({class = who[1], className = who[2], saved = {dots = {enabled = saved}}}).ddt.db.dots
+            equal(db.enabled, saved, who[2] .. " Enable " .. tostring(saved))
+        end
+    end
+end)
+
+test("side-effect DoTs: a Toolkit without rider marks changes nothing", function()
+    local mage = fixture({class = "MAGE", className = "Mage", book = MAGE_BOOK, before = NoRiders})
+    equal(HasRiderData(mage), false, "no marks")
+    assert(mage.ddt.dotTracker, "a Mage tracks as before")
+    equal(TrackerKeys(mage), "fireball,pyroblast,frostfire")
+    equal(mage.ddt.nothingTracked, nil)
+    equal(mage.settings.DDT_DOTS_RIDERS, nil, "no row")
+    equal(RowActive(mage.settings.DDT_DOTS_THEME), true)
+    local book = {{589, "Shadow Word: Pain"}, {14914, "Holy Fire"}}
+    local priest = fixture({class = "PRIEST", className = "Priest", book = book, before = NoRiders})
+    equal(TrackerKeys(priest), "pain,plague,holyfire", "Holy Fire as before")
+    equal(priest.settings.DDT_DOTS_RIDERS, nil)
+end)
+
+-- The Toolkit's live slots, as asked of the Toolkit lead (2026-12-02):
+-- TRACKER_SET_SLOTS and tracker:SetSlots(slots), in Dyre's Toolkit 2.22.0.
+-- The real one runs when the loaded Toolkit has it (../DyresToolkit); a copy
+-- without it (CI's tests/toolkit) gets this stand-in, which records the keys.
+local function SlotKeys(slots)
+    local keys = {}
+    for _, slot in ipairs(slots or {}) do keys[#keys + 1] = slot.key end
+    return table.concat(keys, ",")
+end
+
+-- The keys a tracker has now: the stand-in's record, else the real tracker's.
+local function LiveKeys(tracker)
+    if tracker.slotKeys then
+        return tracker.slotKeys
+    end
+    return SlotKeys(tracker:OrderedSlots())
+end
+
+local function LiveSlots(state)
+    local toolkit = state.toolkit
+    if type(toolkit.TRACKER_SET_SLOTS) == "number" then
+        state.realSetSlots = true
+        return
+    end
+    toolkit.TRACKER_SET_SLOTS = 1
+    local Create = toolkit.CreateDotTracker
+    toolkit.CreateDotTracker = function(spec)
+        local tracker, missing = Create(spec)
+        if tracker then
+            tracker.slotKeys = SlotKeys(spec.slots)
+            function tracker:SetSlots(slots)
+                assert(not state.combat, "SetSlots only out of combat")
+                self.slotKeys = SlotKeys(slots)
+            end
+        end
+        return tracker, missing
+    end
+end
+
+test("side-effect DoTs apply live: on shows the tracker at once, off takes it away; combat waits", function()
+    local mage = fixture({class = "MAGE", className = "Mage", book = MAGE_BOOK, before = LiveSlots})
+    if not HasRiderData(mage) then
+        return
+    end
+    local ddt, s = mage.ddt, mage.settings
+    local notified = {}
+    mage.env.Settings.NotifyUpdate = function(variable) notified[#notified + 1] = variable end
+    equal(ddt.dotTracker, nil)
+    equal(ddt.LiveRiders(), true)
+    -- On: the tracker and its panels at once, with the three DoTs, and the rows come alive.
+    s.DDT_DOTS_RIDERS.set(true)
+    assert(ddt.dotTracker and ddt.plateDots, "made now")
+    assert(mage.named.DyresDebuffTrackerTarget and mage.named.DyresDebuffTrackerList, "the panels")
+    equal(LiveKeys(ddt.dotTracker), "fireball,pyroblast,frostfire")
+    equal(ddt.nothingTracked, nil)
+    equal(mage.toolkit.KindOwner("dots:MAGE"), "DyresDebuffTracker", "claimed now")
+    equal(RowActive(s.DDT_DOTS), true)
+    equal(RowActive(s.DDT_DOTS_THEME), true)
+    equal(mage.said("type /reload"), false, "no reload line")
+    equal(table.concat(notified, ","), "DDT_DOTS_RIDERS", "the rows are told")
+    -- Every tracker row watches the row, so the client checks it again.
+    contains(table.concat(s.DDT_DOTS_THEME.initializer.watch or {}, ","), "DDT_DOTS_RIDERS")
+    contains(table.concat(s.DDT_DOTS.initializer.watch or {}, ","), "DDT_DOTS_RIDERS")
+    -- Off: no slots, nothing tracked, the rows greyed again.
+    s.DDT_DOTS_RIDERS.set(false)
+    equal(LiveKeys(ddt.dotTracker), "", "the tracker keeps no slots")
+    equal(ddt.nothingTracked, true)
+    if mage.realSetSlots then
+        -- The real Toolkit: no slots, no claim, nothing drawn, no plate dots.
+        equal(mage.toolkit.KindOwner("dots:MAGE"), nil, "the claim is gone")
+        equal(ddt.dotTracker:IsOwner(), false)
+        equal(ddt.KindStatus("dots"), "ours", "the rows stay listed")
+        -- On again: the same tracker takes the three back, and claims.
+        s.DDT_DOTS_RIDERS.set(true)
+        equal(LiveKeys(ddt.dotTracker), "fireball,pyroblast,frostfire")
+        equal(mage.toolkit.KindOwner("dots:MAGE"), "DyresDebuffTracker", "claimed again")
+        s.DDT_DOTS_RIDERS.set(false)
+    end
+    equal(RowActive(s.DDT_DOTS_THEME), false)
+    equal(RowActive(s.DDT_DOTS_RIDERS), true, "still the way back")
+    -- A Priest: Holy Fire comes and goes.
+    local book = {{589, "Shadow Word: Pain"}, {14914, "Holy Fire"}}
+    local priest = fixture({class = "PRIEST", className = "Priest", book = book, before = LiveSlots})
+    local tracker = priest.ddt.dotTracker
+    equal(LiveKeys(tracker), "pain,plague")
+    priest.settings.DDT_DOTS_RIDERS.set(true)
+    equal(LiveKeys(tracker), "pain,plague,holyfire", "Holy Fire, no reload")
+    equal(priest.ddt.dotTracker, tracker, "the same tracker")
+    priest.settings.DDT_DOTS_RIDERS.set(false)
+    equal(LiveKeys(tracker), "pain,plague", "Holy Fire gone")
+    -- In combat the change waits for the fight to end; no popup.
+    priest.combat = true
+    priest.settings.DDT_DOTS_RIDERS.set(true)
+    equal(LiveKeys(tracker), "pain,plague", "nothing in combat")
+    equal(priest.ddt.db.dots.riders, true, "the choice is saved at once")
+    priest.combat = false
+    emit(priest, "PLAYER_REGEN_ENABLED")
+    equal(LiveKeys(tracker), "pain,plague,holyfire", "after combat")
+    -- A Mage in combat: the tracker is made after the fight.
+    local fight = fixture({class = "MAGE", className = "Mage", book = MAGE_BOOK, before = LiveSlots})
+    fight.combat = true
+    fight.settings.DDT_DOTS_RIDERS.set(true)
+    equal(fight.ddt.dotTracker, nil, "not in combat")
+    fight.combat = false
+    emit(fight, "PLAYER_REGEN_ENABLED")
+    assert(fight.ddt.dotTracker, "made after combat")
+end)
+
+test("DoT Tracker page: Damage to come comes before the sizes and panels, for every class", function()
+    local book = {{589, "Shadow Word: Pain"}, {14914, "Holy Fire"}}
+    for _, options in ipairs({{}, {class = "MAGE", className = "Mage", book = MAGE_BOOK},
+            {class = "PRIEST", className = "Priest", book = book}}) do
+        local state = fixture(options)
+        local s = state.settings
+        if s.DDT_PREDICT then
+            local predict = s.DDT_PREDICT.index
+            assert(s.DDT_DOTS_THEME.index < predict, "after Theme")
+            if s.DDT_DOTS_RIDERS then
+                assert(s.DDT_DOTS_RIDERS.index < predict, "after Side-effect DoTs")
+            end
+            if s.DDT_DOTS_HIDE_EMPTY then
+                assert(s.DDT_DOTS_HIDE_EMPTY.index < predict, "after Hide empty DoT slots")
+            end
+            for _, variable in ipairs({"DDT_DOTS_TRACKER_SIZE", "DDT_PANEL_TARGET_HEALTH", "DDT_DOTS_SHOW_TARGET",
+                    "DDT_DOTS_HEALTH", "DDT_DOTS_PANEL_COLOR_TARGET", "DDT_DOTS_CURSE_MODE"}) do
+                if s[variable] and s[variable].category == s.DDT_PREDICT.category then
+                    assert(s[variable].index > predict, variable .. " after Damage to come")
+                end
+            end
+            local damage, panels
+            for index, text in ipairs(state.headings) do
+                if text:find(": Damage to come$") and not damage then damage = index end
+                if text:find(": Panels$") and not panels then panels = index end
+            end
+            assert(damage, "the heading")
+            if panels then
+                assert(damage < panels, "the Damage to come heading before Panels")
+            end
+        end
+    end
+end)
+
+test("every settings heading fits the page: at most HEADING_MAX characters", function()
+    local book = {{589, "Shadow Word: Pain"}, {14914, "Holy Fire"}}
+    local cases = {{}, {class = "MAGE", className = "Mage", book = MAGE_BOOK},
+        {class = "PRIEST", className = "Priest", book = book},
+        {loaded = {WarlockToolsForever = "1.4.1"}},
+        {loaded = {WarlockToolsForever = "1.5.0"}, before = function(state)
+            state.toolkit.ClaimOwner("dots:WARLOCK", "WarlockToolsForever", 10)
+            state.toolkit.ClaimOwner("control:WARLOCK", "WarlockToolsForever", 10)
+        end}}
+    for _, options in ipairs(cases) do
+        local state = fixture(options)
+        local max = state.ddt.HEADING_MAX
+        equal(max, 70)
+        for _, text in ipairs(state.headings) do
+            local line = text:gsub("^[^:]*: ", "", 1)
+            assert(#line <= max, string.format("%d characters: %s", #line, line))
+        end
+    end
 end)
 
 -- Whether a class table has a control spell (a Toolkit newer than the copy may).
@@ -683,9 +983,10 @@ test("a Warlock's Fear: a row per feared mob, and a mob out of range counts down
 end)
 
 test("a Druid's Entangling Roots is in the DoT tracker and on the crowd-control bar", function()
-    local state = fixture({class = "DRUID", className = "Druid", book = {{339, "Entangling Roots"}}})
+    local state = fixture({class = "DRUID", className = "Druid", book = {{339, "Entangling Roots"}},
+        saved = {dots = {riders = true}}})
     local ddt = state.ddt
-    equal(ddt.dotTracker:KnowsSlot("roots"), true)
+    equal(ddt.dotTracker:KnowsSlot("roots"), true, "with Side-effect DoTs on")
     equal(ddt.controlTracker:KnowsAny(), true)
     assert(state.settings.DDT_ANNOUNCE_ROOTS, "announced as crowd control")
     local order = table.concat(ddt.db.dots.order, ",")

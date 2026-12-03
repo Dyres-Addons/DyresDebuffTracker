@@ -170,17 +170,15 @@ function DDT.ApplySmartCurse()
     DDT.ApplyCurseMacro()
 end
 
-local function CreateDots()
+-- The DoT tracker and its plate dots, for these slots (never empty).
+local function CreateTracker(slots)
     local toolkit, db = DDT.toolkit, DDT.db
     local warlock = DDT.class == "WARLOCK"
     local names = {target = DDT.NAMES.dots.target, focus = DDT.NAMES.dots.focus, list = DDT.NAMES.dots.list,
         smartCurse = warlock and DDT.NAMES.smartCurse or nil}
-    -- Where the combat log is restricted (Forever), Toolkit 2.6 reads hidden
-    -- ticks (predictor.hidden); nil on an older Toolkit there: no damage to come.
-    DDT.predictor = toolkit.CreateDotPredictor({addon = addonName, priority = DDT.PRIORITY, class = DDT.class,
-        store = db.predict, color = PredictColor})
     local tracker, missing = toolkit.CreateDotTracker({addon = addonName, priority = DDT.PRIORITY, class = DDT.class,
         store = db.dots, names = names, point = DOT_POINT, locked = Locked, ctrlMove = true,
+        slots = slots,
         slotColor = DDT.SlotColor, panelColor = DDT.PanelColor,
         onSmartCurse = warlock and function() DDT.ApplyCurseMacro() end or nil,
         movable = {register = toolkit.RegisterMovable, beginDrag = toolkit.BeginDrag, endDrag = toolkit.EndDrag},
@@ -204,6 +202,69 @@ local function CreateDots()
         toolkit.OnOwnerChanged("dots:WARLOCK", function() DDT.ApplyCurseMacro() end)
         DDT.ApplyCurseMacro()
     end
+end
+
+local function CreateDots()
+    local toolkit, db = DDT.toolkit, DDT.db
+    -- Where the combat log is restricted (Forever), Toolkit 2.6 reads hidden
+    -- ticks (predictor.hidden); nil on an older Toolkit there: no damage to come.
+    -- The predictor reads the class table itself, so damage to come and DIES
+    -- count every DoT, side-effect ones too, with or without a tracker.
+    DDT.predictor = toolkit.CreateDotPredictor({addon = addonName, priority = DDT.PRIORITY, class = DDT.class,
+        store = db.predict, color = PredictColor})
+    -- Side-effect DoTs only while "Side-effect DoTs" is on. Nothing left to
+    -- track (a Mage with it off; Dyre, 2026-12-02: "don't render the trackers
+    -- at all; not an empty one"): no tracker, no plate dots, and no
+    -- `dots:<CLASS>` claim, until Side-effect DoTs turns on (DDT.ApplyRiders).
+    local slots = DDT.TrackedSlots(DDT.classData.dots, db.dots.riders)
+    if #slots == 0 then
+        DDT.nothingTracked = true
+        return
+    end
+    CreateTracker(slots)
+end
+
+-- Whether "Side-effect DoTs" can apply live: the Toolkit's DoT tracker takes
+-- new slots (`TRACKER_SET_SLOTS`, `tracker:SetSlots`). Without it, a reload.
+function DDT.LiveRiders()
+    local toolkit = DDT.toolkit
+    return toolkit ~= nil and type(toolkit.TRACKER_SET_SLOTS) == "number"
+        and type(toolkit.OutOfCombat) == "function"
+end
+
+-- Settings variables to update once the slots changed (Options.lua adds the
+-- "Side-effect DoTs" row's, on our page and on a host's).
+DDT.ridersVariables = {}
+
+-- "Side-effect DoTs" changed (Dyre, 2026-12-02: "I expected toggling this
+-- button to re-enable the disabled trackers. It didn't."): the tracker takes
+-- the new slots at once, out of combat (secure frames; in combat at
+-- PLAYER_REGEN_ENABLED). A class with nothing tracked gets its tracker made
+-- now; turned off again, the tracker keeps no slots and draws nothing.
+function DDT.ApplyRiders()
+    if not DDT.classData or DDT.yieldsTo or not DDT.toolkit or #(DDT.classData.dots or {}) == 0 then
+        return
+    end
+    if not DDT.LiveRiders() then
+        DDT.Report(DDT.RIDERS_RELOAD)
+        return
+    end
+    DDT.toolkit.OutOfCombat("DyresDebuffTracker:riders", function()
+        local slots = DDT.TrackedSlots(DDT.classData.dots, DDT.db.dots.riders)
+        if DDT.dotTracker then
+            DDT.dotTracker:SetSlots(slots)
+        elseif #slots > 0 then
+            CreateTracker(slots)
+        end
+        DDT.nothingTracked = #slots == 0 or nil
+        DDT.RefreshDots(true)
+        -- The rows grey or come alive: they watch the row's variable.
+        if type(Settings) == "table" and type(Settings.NotifyUpdate) == "function" then
+            for _, variable in ipairs(DDT.ridersVariables) do
+                pcall(Settings.NotifyUpdate, variable)
+            end
+        end
+    end)
 end
 
 -- The focus box shows the first bar spell a row cannot recast (WTF's Fear);
@@ -476,7 +537,9 @@ function DDT.KindStatus(kind)
         return DDT.yieldsTo.title
     end
     local engine = DDT[KIND_ENGINE[kind]]
-    if not engine then
+    -- No tracker because nothing is tracked: the kind is still ours (the
+    -- predictor, the "Side-effect DoTs" row), unless another AddOn claims it.
+    if not engine and not (kind == "dots" and DDT.nothingTracked) then
         return "none"
     end
     local ownerKind = kind .. ":" .. DDT.class
@@ -672,6 +735,9 @@ function DDT.DebugLines()
     local lines = {string.format("class=%s table=%s yields=%s dots=%s control=%s", tostring(DDT.class),
         tostring(DDT.classData ~= nil), tostring(DDT.yieldsTo and DDT.yieldsTo.addon), DDT.KindStatus("dots"),
         DDT.KindStatus("control"))}
+    if DDT.nothingTracked then
+        lines[#lines + 1] = "tracker none: every DoT is a side effect, and Side-effect DoTs is off"
+    end
     for _, part in ipairs({{"tracker", DDT.dotTracker}, {"predict", DDT.predictor}, {"control", DDT.controlTracker}}) do
         if part[2] then
             for _, line in ipairs(part[2]:DebugLines()) do
