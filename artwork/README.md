@@ -96,5 +96,25 @@ change or overwrite it.
 running into Threat Plates' target-of-target text ("DIESJuk'taz ]"), fixed in
 Dyre's Toolkit 2.4.0. Take that shot again with 2.4.0 before using it.
 
+New in-game captures by the author on WoW: Forever (2026-11-27; listing
+titles and captions are in docs/CURSEFORGE_LISTING.md):
+
+- `screenshots/dots-and-dies.png` (the main gallery image): a Warlock's DoTs
+  on a Twilight Thug: icons over its nameplate, DIES beside the nameplate,
+  the target frame, and the tracker row, and the RANGE box. A "Click: cast
+  Corruption" tooltip covers the tracker's top rows. Also in Warlock Tools
+  Forever's gallery.
+- `screenshots/nameplate-dots.png`: one Pygmy Tide Crawler with the
+  nameplate dots (three lit, two grey), the DoT icons, and DIES. The pet's
+  name and a damage number overlap the bar.
+- `screenshots/fear-timers.png`: two Fear bars, "Focus: Greymist Raider" and
+  "Greymist Coastrunner", 7 s each. Also in Warlock Tools Forever's gallery.
+
+They replace the Classic Era crops above in the listing: `dots-and-dies.png`
+replaces `overview-prediction.png`, `overview-dies.png`,
+`tracker-prediction.png`, `tracker-dies.png`, `nameplate-prediction.png`,
+`nameplate-dies.png`, and `target-frame-dies.png`. The crops and raw files
+stay.
+
 This artwork is covered by the MIT License. Copyright (c) 2026 Dyre.
 It never enters the runtime package (except the Textures above).

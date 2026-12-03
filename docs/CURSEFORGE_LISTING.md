@@ -42,11 +42,17 @@ See every DoT on every mob, know when they'll kill it, and keep your crowd contr
 
 ## Screenshots
 
-The gallery is being captured again in game (2026-11-27), on the current
-look. The shot list is
-`C:\Users\jbed\Dropbox\Projects\src\screenshots\shotlists\DDT.md`. The old
-PNGs in artwork/screenshots/ (Classic Era, 2026-10-29) show an older tracker
-look; replace them on the project with the new shots.
+Upload the PNG files in the project's Images (Media) tab, each with its title
+and caption. CurseForge's support pages state no format for these images
+(only the logo must be a PNG), so use the PNGs. The older PNGs in
+artwork/screenshots/ (Classic Era, 2026-10-29) show an older tracker look;
+remove them from the project's gallery.
+
+| File | Title | Caption |
+| --- | --- | --- |
+| artwork/screenshots/dots-and-dies.png | DoTs and DIES | Your DoTs show on the mob's nameplate, your target frame, and the tracker. DIES shows up when your DoTs will finish the mob, so you can stop casting and move on. |
+| artwork/screenshots/nameplate-dots.png | Nameplate dots | Colored dots over a nameplate show which of your DoTs are on that mob. A grey dot is one it still needs. |
+| artwork/screenshots/fear-timers.png | Fear timers | Every mob you Fear gets a bar with its time left, your focus first, so you know when to Fear it again. |
 
 ## Description
 
