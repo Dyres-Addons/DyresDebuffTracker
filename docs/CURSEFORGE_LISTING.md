@@ -77,6 +77,7 @@ For crowd control, you get a timer bar for each mob you Fear, Banish, Polymorph,
 - **Each panel has its own settings**: its on/off switch, frame, outline, size, color, and opacity.
 - A panel can grow down or up. Pick Up for a panel that sits above your target frame.
 - **Hide empty DoT slots** if you only want to see the DoTs that are ticking. The DoTs keep their places in the row, so nothing jumps around.
+- **Side-effect DoTs**: Fireball, Pyroblast, Frostfire Bolt, Holy Fire, Entangling Roots, and Pounce leave a DoT behind, but you cast them for the hit, the root, or the stun. They stay out of the tracker unless you turn this on, and the change shows right away. Damage to come and DIES still count them. A Mage has no other DoTs, so with it off, a Mage gets no tracker at all.
 - **Show only the DoTs**: turn off the panel frame and the outline to keep just the bars. Thanks to t0ddharris on GitHub for this one.
 - **Nameplate dots** put one dot per DoT above each nameplate, lit while that DoT is on the mob.
 - You pick each DoT's place in the row and its color.
@@ -105,7 +106,7 @@ For crowd control, you get a timer bar for each mob you Fear, Banish, Polymorph,
 
 ### Classes
 - **Warlock**: your curse, your Bane, Corruption, Immolate, and Siphon Life. Fear, Banish, Enslave Demon, and Howl of Terror.
-- **Mage**: the DoT parts of Fireball, Pyroblast, and Frostfire Bolt. Polymorph.
+- **Mage**: the DoT parts of Fireball, Pyroblast, and Frostfire Bolt, in damage to come and DIES, and in the tracker with Side-effect DoTs on. Polymorph.
 - **Hunter**: Serpent Sting and Immolation Trap. Scare Beast, Wyvern Sting, and Freezing Trap.
 - **Druid**: Moonfire, Insect Swarm, Entangling Roots, Rake, Rip, Pounce, and Lacerate. Hibernate and Entangling Roots.
 - **Priest**: Shadow Word: Pain, Devouring Plague, and Holy Fire. Shackle Undead and Psychic Scream.
