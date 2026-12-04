@@ -28,7 +28,17 @@ local NAME_POSITION_LABELS = {left = "Left", right = "Right", above = "Above", b
 local FILLS = {{"stripes", "Stripes"}, {"solid", "Solid"}, {"bar", "Bar texture"}}
 local OUTLINES = {{"none", "None"}, {"solid", "Solid"}}
 local CURSE_MODES = {{"last", "Last used"}, {"smart", "Smart curse"}}
-local SMART_CURSE_HELP = "Shift casts Weakness, Ctrl Tongues, Alt Recklessness."
+-- The Curse slot row's tooltip. Dyre's Toolkit's fixed map (SMART_CURSE_FIXED;
+-- Dyre, 2026-12-04: "nomod: elements, ctrl: weakness, shift: tounges",
+-- "Fixed everywhere"); an older Toolkit picks by mob, with Alt Recklessness.
+local function CurseModeTooltip()
+    if DDT.toolkit and type(DDT.toolkit.SMART_CURSE_FIXED) == "number" then
+        return "What a click on the Curse slot casts: the curse you cast last, or Elements, with Ctrl for "
+            .. "Weakness and Shift for Tongues."
+    end
+    return "What a click on the Curse slot casts: the curse you cast last, or the best curse for that mob. "
+        .. "Shift casts Weakness, Ctrl Tongues, Alt Recklessness."
+end
 
 -- A slider's value as whole-number text.
 function DDT.WholeLabel(value)
@@ -916,8 +926,7 @@ local function TrackerSection(category, layout, ctx)
     if DDT.class == "WARLOCK" and DDT.dotTracker and type(DDT.dotTracker.ApplySmartCurse) == "function" then
         Heading(layout, "Curse slot")
         local mode = Nest(OnlyWhenOurs(Choice(category, "DDT_DOTS_CURSE_MODE", "Curse slot click", Dots,
-            "curseMode", "last", CURSE_MODES, "What a click on the Curse slot casts: the curse you cast last, or "
-                .. "the best curse for that mob. " .. SMART_CURSE_HELP, DDT.ApplySmartCurse), "tracker"), master, On)
+            "curseMode", "last", CURSE_MODES, CurseModeTooltip(), DDT.ApplySmartCurse), "tracker"), master, On)
         Nest(OnlyWhenOurs(Flag(category, "DDT_DOTS_CURSE_MARKER", "Show the smart curse letter", Dots,
             "curseMarker", true, "Shows a letter on the Curse slot for that mob's best curse: T Tongues, E "
                 .. "Elements, W Weakness.", DDT.ApplySmartCurse), "tracker"),

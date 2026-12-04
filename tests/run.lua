@@ -811,6 +811,19 @@ test("DoT Tracker page: Damage to come comes before the sizes and panels, for ev
     end
 end)
 
+test("the Curse slot row names the smart curse keys of the loaded Toolkit", function()
+    -- Dyre, 2026-12-04: "nomod: elements, ctrl: weakness, shift: tounges".
+    local fixed = fixture({before = function(state) state.toolkit.SMART_CURSE_FIXED = 1 end})
+    local row = fixed.settings.DDT_DOTS_CURSE_MODE
+    if not row then
+        return
+    end
+    contains(row.tooltip, "Elements, with Ctrl for Weakness and Shift for Tongues")
+    equal(row.tooltip:find("Recklessness", 1, true), nil, "no Recklessness")
+    local old = fixture({before = function(state) state.toolkit.SMART_CURSE_FIXED = nil end})
+    contains(old.settings.DDT_DOTS_CURSE_MODE.tooltip, "Alt Recklessness", "an older Toolkit's keys")
+end)
+
 test("every settings heading fits the page: at most HEADING_MAX characters", function()
     local book = {{589, "Shadow Word: Pain"}, {14914, "Holy Fire"}}
     local cases = {{}, {class = "MAGE", className = "Mage", book = MAGE_BOOK},

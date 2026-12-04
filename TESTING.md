@@ -374,6 +374,15 @@ WTF draws all three, MTF draws "control" (its Polymorph page).
       "! Curse" macro appears (once DDT has the DoTs); Keep the control
       macros off deletes it. Bind "Smart curse (Warlock)" under Key
       Bindings, Dyre's Debuff Tracker: it casts the same curse.
+- [ ] Smart curse keys (next Toolkit, `SMART_CURSE_FIXED`; apancy's report,
+      Dyre 2026-12-04). A Warlock who knows Weakness, Tongues, and Elements:
+      the "! Curse" macro reads `/use [mod:shift] Curse of Tongues;
+      [mod:ctrl] Curse of Weakness; Curse of the Elements`; a plain click
+      (macro, key, Curse slot) casts Elements, Ctrl Weakness, Shift Tongues,
+      also on a caster and in combat after a target change; no Recklessness.
+      The slot letter still shows T on a caster. Knows Weakness and
+      Elements: no Shift clause. Knows Weakness only: `/use Curse of
+      Weakness`. "Last used" still recasts the last curse.
 - [ ] A Mage or Druid: the new rows show, no Curse slot rows.
 
 ## In-client checks: Mage move from MTF (Polymorph bar)

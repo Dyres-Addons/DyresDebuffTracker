@@ -696,7 +696,15 @@ character knows, at its best rank; none for a spell it does not know.
     `db.macrosOwned`, written only while DDT owns `dots:WARLOCK` and
     `dots.curseMacro` is on (OnOwnerChanged reapplies it; before
     2026-11-27 it followed `control.macros`); deleted when that is off or
-    Weakness is unknown (only one DDT wrote).
+    Weakness is unknown (only one DDT wrote). The keys are the Toolkit's
+    (apancy on CurseForge, 2026-12-04: the macro had Weakness and no
+    Elements; Dyre: "nomod: elements, ctrl: weakness, shift: tounges", no
+    Recklessness or Exhaustion, "Fixed everywhere"; "keep the re-apply in
+    the trackers once a choice is made"): with `SMART_CURSE_FIXED`, the
+    macro, the key, and the Curse slot are no modifier Elements (else
+    Weakness), Ctrl Weakness, Shift Tongues, the same for every mob; the
+    marker still reads the mob. The "Curse slot click" tooltip
+    (`CurseModeTooltip`, Options.lua) names the loaded Toolkit's keys.
   - The import (`DDT.ImportFromTools`, Core.lua, from `DDT.Start` after the
     profile joins and before the engines; DBR 1.13.0's model): once per
     character (`db.toolsImported`, in the profile; a profile copy sets it),

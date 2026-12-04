@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.1
+### Other changes
+
+- Warlocks: the smart curse now casts Curse of the Elements with a plain click, on the "! Curse" macro, its key, and the Curse slot. Hold Ctrl for Curse of Weakness or Shift for Curse of Tongues. Until you learn Elements, a plain click casts Weakness. I took out Recklessness, since you only want it now and then. The letter on the Curse slot still shows the best curse for the mob, so a T means Shift-click. "Last used" still recasts your last curse, same as before. Thanks to apancy on CurseForge for asking. This needs Dyre's Toolkit 2.23.0 or later.
+
 ## 1.9.0
 ### Other changes
 
