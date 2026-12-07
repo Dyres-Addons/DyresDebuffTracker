@@ -383,6 +383,13 @@ WTF draws all three, MTF draws "control" (its Polymorph page).
       The slot letter still shows T on a caster. Knows Weakness and
       Elements: no Shift clause. Knows Weakness only: `/use Curse of
       Weakness`. "Last used" still recasts the last curse.
+- [ ] Smart curse keys, Toolkit 2.25.0 (`SMART_CURSE_FIXED` 2; Dyre
+      2026-12-06). A Warlock who knows Weakness, Tongues, Recklessness, and
+      Elements: the macro reads `/use [mod:ctrl,mod:shift] Curse of
+      Weakness; [mod:ctrl] Curse of Tongues; [mod:shift] Curse of
+      Recklessness; Curse of the Elements`; plain click Elements, Ctrl
+      Tongues, Shift Recklessness, Ctrl+Shift Weakness (macro, key, Curse
+      slot). The "Curse slot click" tooltip names these keys.
 - [ ] A Mage or Druid: the new rows show, no Curse slot rows.
 
 ## In-client checks: Mage move from MTF (Polymorph bar)

@@ -28,11 +28,18 @@ local NAME_POSITION_LABELS = {left = "Left", right = "Right", above = "Above", b
 local FILLS = {{"stripes", "Stripes"}, {"solid", "Solid"}, {"bar", "Bar texture"}}
 local OUTLINES = {{"none", "None"}, {"solid", "Solid"}}
 local CURSE_MODES = {{"last", "Last used"}, {"smart", "Smart curse"}}
--- The Curse slot row's tooltip. Dyre's Toolkit's fixed map (SMART_CURSE_FIXED;
--- Dyre, 2026-12-04: "nomod: elements, ctrl: weakness, shift: tounges",
--- "Fixed everywhere"); an older Toolkit picks by mob, with Alt Recklessness.
+-- The Curse slot row's tooltip. Dyre's Toolkit's fixed map (SMART_CURSE_FIXED):
+-- 2 (Toolkit 2.25.0; Dyre, 2026-12-06: "make shift: recklessness - this is to
+-- stop runners from pulling more packs, ctrl: tongues , ctrl+shift: weakness;
+-- nomod elements"); 1 (2.23.0; Dyre, 2026-12-04: "nomod: elements, ctrl:
+-- weakness, shift: tounges", "Fixed everywhere"); an older Toolkit picks by
+-- mob, with Alt Recklessness.
 local function CurseModeTooltip()
-    if DDT.toolkit and type(DDT.toolkit.SMART_CURSE_FIXED) == "number" then
+    local fixed = DDT.toolkit and DDT.toolkit.SMART_CURSE_FIXED
+    if type(fixed) == "number" and fixed >= 2 then
+        return "What a click on the Curse slot casts: the curse you cast last, or Elements, with Ctrl for "
+            .. "Tongues, Shift for Recklessness, and Ctrl+Shift for Weakness."
+    elseif type(fixed) == "number" then
         return "What a click on the Curse slot casts: the curse you cast last, or Elements, with Ctrl for "
             .. "Weakness and Shift for Tongues."
     end

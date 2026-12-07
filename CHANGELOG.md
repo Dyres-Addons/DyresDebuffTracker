@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.2
+### Other changes
+
+- Last night, I was in a dungeon and casting Recklessness was cumbersome, so I made it easier. For Warlocks, a plain click on the smart curse still casts Curse of the Elements. Hold Shift for Curse of Recklessness, so a humanoid can't run off and pull another pack. Hold Ctrl for Curse of Tongues, and Ctrl+Shift for Curse of Weakness. This works on the "! Curse" macro, its key, and the Curse slot. A curse you haven't learned yet just isn't in the macro. The letter on the Curse slot still shows the best curse for the mob, so a T now means Ctrl-click and a W means Ctrl+Shift-click. This needs Dyre's Toolkit 2.25.0 or later.
+
 ## 1.9.1
 ### Other changes
 

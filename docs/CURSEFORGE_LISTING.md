@@ -81,7 +81,7 @@ For crowd control, you get a timer bar for each mob you Fear, Banish, Polymorph,
 - **Show only the DoTs**: turn off the panel frame and the outline to keep just the bars. Thanks to t0ddharris on GitHub for this one.
 - **Nameplate dots** put one dot per DoT above each nameplate, lit while that DoT is on the mob.
 - You pick each DoT's place in the row and its color.
-- **Smart curse** for Warlocks: the curse slot casts Tongues on a mob with mana, else Elements, else Weakness. Hold Shift, Ctrl, or Alt to pick one yourself. It has its own "! Curse" macro and a key binding.
+- **Smart curse** for Warlocks: a plain click on the Curse slot casts Curse of the Elements. Hold Ctrl for Tongues, Shift for Recklessness, or Ctrl+Shift for Weakness. A letter on the slot shows the best curse for the mob: T for Tongues on a caster, else E or W. It has its own "! Curse" macro and a key binding.
 
 ### Damage to come, and DIES
 - The striped block shows on your target frame, on nameplates, and on the tracker. It's as wide as the damage your DoTs still have to deal.

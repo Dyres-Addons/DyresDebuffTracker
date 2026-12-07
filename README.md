@@ -47,9 +47,10 @@ Compatibility).
 - **Panels**: each panel's color (its outline and health fill) and opacity.
 - **Each DoT**: its place in the row (pick another DoT and the two swap),
   its color on the bars and on nameplate dots. **Reset order and colors**.
-- **Curse slot** (Warlock): Last used, or the **Smart curse** (Tongues on a
-  mob with mana, else Elements, else Weakness; Shift, Ctrl, and Alt pick
-  one), with its letter on the icon, the "! Curse" macro, and a key binding.
+- **Curse slot** (Warlock): Last used, or the **Smart curse** (a plain
+  click casts Elements; Ctrl Tongues, Shift Recklessness, Ctrl+Shift
+  Weakness), with a letter on the icon for the mob's best curse (T on a
+  caster means Ctrl-click), the "! Curse" macro, and a key binding.
 
 ## Moving from Warlock Tools Forever
 

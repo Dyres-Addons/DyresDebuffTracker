@@ -820,6 +820,11 @@ test("the Curse slot row names the smart curse keys of the loaded Toolkit", func
     end
     contains(row.tooltip, "Elements, with Ctrl for Weakness and Shift for Tongues")
     equal(row.tooltip:find("Recklessness", 1, true), nil, "no Recklessness")
+    -- Dyre, 2026-12-06: "make shift: recklessness ... ctrl: tongues , ctrl+shift: weakness; nomod elements".
+    local second = fixture({before = function(state) state.toolkit.SMART_CURSE_FIXED = 2 end})
+    local tip = second.settings.DDT_DOTS_CURSE_MODE.tooltip
+    contains(tip, "Elements, with Ctrl for Tongues, Shift for Recklessness, and Ctrl+Shift for Weakness")
+    equal(tip:find("Alt", 1, true), nil, "no Alt")
     local old = fixture({before = function(state) state.toolkit.SMART_CURSE_FIXED = nil end})
     contains(old.settings.DDT_DOTS_CURSE_MODE.tooltip, "Alt Recklessness", "an older Toolkit's keys")
 end)

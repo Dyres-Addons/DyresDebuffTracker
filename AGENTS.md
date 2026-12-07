@@ -702,8 +702,15 @@ character knows, at its best rank; none for a spell it does not know.
     Recklessness or Exhaustion, "Fixed everywhere"; "keep the re-apply in
     the trackers once a choice is made"): with `SMART_CURSE_FIXED`, the
     macro, the key, and the Curse slot are no modifier Elements (else
-    Weakness), Ctrl Weakness, Shift Tongues, the same for every mob; the
-    marker still reads the mob. The "Curse slot click" tooltip
+    Weakness), the same for every mob; the marker still reads the mob.
+    `SMART_CURSE_FIXED` 1 (Toolkit 2.23.0): Ctrl Weakness, Shift Tongues.
+    2 (Toolkit 2.25.0; Dyre, 2026-12-06: "make shift: recklessness - this
+    is to stop runners from pulling more packs, ctrl: tongues ,
+    ctrl+shift: weakness; nomod elements"; humanoids ran and pulled more
+    packs in a dungeon): Ctrl Tongues, Shift Recklessness, Ctrl+Shift
+    Weakness. Each modifier clause is there only when the curse is known
+    and is not the no-modifier curse. The tooltip test checks by the flag,
+    not the macro text: CI loads the v2.22.0 copy. The "Curse slot click" tooltip
     (`CurseModeTooltip`, Options.lua) names the loaded Toolkit's keys.
   - The import (`DDT.ImportFromTools`, Core.lua, from `DDT.Start` after the
     profile joins and before the engines; DBR 1.13.0's model): once per
