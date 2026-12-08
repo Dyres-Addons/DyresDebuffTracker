@@ -110,6 +110,23 @@ titles and captions are in docs/CURSEFORGE_LISTING.md):
 - `screenshots/fear-timers.png`: two Fear bars, "Focus: Greymist Raider" and
   "Greymist Coastrunner", 7 s each. Also in Warlock Tools Forever's gallery.
 
+`screenshots/forever-warlock-tracker-bars.png` is Dyre's Forever screenshot
+(2026-12-08, a Warlock on a Greymist Oracle, taken with Dyre's Toolkit
+2.25.2's darker block): the target frame with DIES and the three DoT icons,
+and the tracker in the Bars look with no row background, edge, or outline:
+the health bar "Greymist Oracle" with the striped damage-to-come block, DIES,
+and "76% | 398", then Curse of the Elements (5 m), Bane of Agony (17 s), and
+Corruption (12 s). It shows the default look for new players (Dyre,
+2026-12-08: "use this screenshot instead"). Never change or overwrite it.
+
+`screenshots/forever-warlock-tracker-compact.png` is its Compact twin (Dyre,
+2026-12-08, the same fight, Dyre's Toolkit 2.25.2): the target frame with DIES
+and four DoT icons, and the tracker's Compact row with DIES outside its left
+edge, the health bar "Grey..." with the striped block and "71% | 408", then
+Curse of the Elements (5 m), Bane of Agony (16 s), Corruption (15 s), and
+Immolate (11 s). DIES outside the row is Toolkit 2.25.2's: upload it once
+that is released. Never change or overwrite it.
+
 They replace the Classic Era crops above in the listing: `dots-and-dies.png`
 replaces `overview-prediction.png`, `overview-dies.png`,
 `tracker-prediction.png`, `tracker-dies.png`, `nameplate-prediction.png`,

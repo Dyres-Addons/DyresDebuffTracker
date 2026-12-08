@@ -1333,22 +1333,22 @@ test("Panel frame and outline: a checkbox with TRACKER_FRAME, a slider with TRAC
     assert(frame, "the frame checkbox")
     equal(frame.category, "DoT Tracker")
     equal(frame.name, "Show panel frame")
-    equal(frame.default, true)
+    equal(frame.default, false, "new players: no frame (Dyre, 2026-12-08)")
     assert(outline, "the outline slider")
     equal(outline.category, "DoT Tracker")
     equal(outline.name, "Outline width")
-    equal(outline.default, 3)
-    equal(db.dots.frame, true, "the frame shows by default")
-    equal(db.dots.outlineWidth, 3, "3 px by default")
+    equal(outline.default, 0, "new players: no outline")
+    equal(db.dots.frame, false, "a new save: no frame")
+    equal(db.dots.outlineWidth, 0, "a new save: no outline")
     local colors, rebuilds = 0, 0
     local apply, rebuild = tracker.ApplyPanelColors, tracker.Rebuild
     tracker.ApplyPanelColors = function(self) colors = colors + 1; return apply and apply(self) end
     tracker.Rebuild = function(self) rebuilds = rebuilds + 1; return rebuild(self) end
-    frame.set(false)
-    equal(db.dots.frame, false)
+    frame.set(true)
+    equal(db.dots.frame, true)
     equal(colors, 1, "the frame changes at once")
-    outline.set(0)
-    equal(db.dots.outlineWidth, 0, "0 draws none")
+    outline.set(4)
+    equal(db.dots.outlineWidth, 4)
     equal(rebuilds, 1, "the outline rebuilds the rows")
     outline.set(99)
     equal(db.dots.outlineWidth, 20, "at most 20")
@@ -1376,7 +1376,7 @@ test("Panel frame and outline: a checkbox with TRACKER_FRAME, a slider with TRAC
     equal(old.settings.DDT_DOTS_FRAME, nil)
     assert(old.settings.DDT_DOTS_OUTLINE, "every supported Toolkit has the outline")
     equal(#old.messages, 0)
-    equal(old.ddt.db.dots.frame, true, "still saved and repaired")
+    equal(old.ddt.db.dots.frame, false, "still saved and repaired (a new save: off)")
 end)
 
 -- DDT is the one home for the Warlock's DoTs (Dyre, via the lead, 2026-11-20:
@@ -1545,7 +1545,7 @@ test("Panels: one sub-section per panel with its own rows; the tracker-wide rows
         assert(s.DDT_PANEL_TARGET_FRAME and s.DDT_PANEL_LIST_FRAME, "each panel's frame")
     end
     assert(s.DDT_PANEL_TARGET_OUTLINE and s.DDT_PANEL_FOCUS_OUTLINE, "the pinned panels' outline")
-    equal(s.DDT_PANEL_TARGET_OUTLINE.get(), 3, "the slider reads 3")
+    equal(s.DDT_PANEL_TARGET_OUTLINE.get(), 0, "the slider reads the new default, 0")
     equal(state.ddt.WholeLabel(3), "3", "and shows the number")
     equal(s.DDT_PANEL_LIST_OUTLINE, nil, "the list has no outline")
     for _, gone in ipairs({"DDT_DOTS_HEALTH", "DDT_DOTS_HEALTH_TEXT", "DDT_DOTS_TRACKER_SIZE", "DDT_DOTS_FRAME",
@@ -1554,26 +1554,26 @@ test("Panels: one sub-section per panel with its own rows; the tracker-wide rows
     end
     assert(s.DDT_DOTS_THEME and s.DDT_DOTS_PLATES, "the tracker-wide rows stay")
     -- Each panel's own values, apart.
-    s.DDT_PANEL_TARGET_HEALTH.set(true)
+    s.DDT_PANEL_TARGET_HEALTH.set(false)
     s.DDT_PANEL_TARGET_HEALTH_TEXT.set("both")
-    s.DDT_PANEL_FOCUS_OUTLINE.set(0)
+    s.DDT_PANEL_FOCUS_OUTLINE.set(4)
     s.DDT_PANEL_LIST_BARS_BARWIDTH.set(400)
     s.DDT_PANEL_TARGET_TRACKER_SIZE.set(75)
-    equal(db.dots.panels.target.health, true)
-    equal(db.dots.panels.focus.health, false, "the focus keeps its own")
+    equal(db.dots.panels.target.health, false)
+    equal(db.dots.panels.focus.health, true, "the focus keeps its own (a new save: on)")
     equal(db.dots.panels.target.healthText, "both")
-    equal(db.dots.panels.focus.outlineWidth, 0)
-    equal(db.dots.panels.target.outlineWidth, 3)
+    equal(db.dots.panels.focus.outlineWidth, 4)
+    equal(db.dots.panels.target.outlineWidth, 0, "a new save: no outline")
     equal(db.dots.panels.list.sizes.bars.barWidth, 400)
     equal(db.dots.panels.list.trackerSize, false, "set one by one")
     equal(s.DDT_PANEL_LIST_TRACKER_SIZE.get(), 125, "the nearest percent")
     equal(db.dots.panels.target.sizes.bars.barWidth, 218, "75%")
     if realFlag then
         local target, focus = tracker.pinned.target, tracker.pinned.focus
-        assert(target.health and target.healthPercent, "the target's health and text")
-        equal(focus.health, nil, "none on the focus")
-        assert(target.outline, "the target's outline")
-        equal(focus.outline, nil, "no outline on the focus")
+        assert(focus.health, "the focus keeps its health bar")
+        equal(target.health, nil, "none on the target")
+        assert(focus.outline, "the focus's outline")
+        equal(target.outline, nil, "no outline on the target")
         equal(target.width, 218)
         equal(focus.width, 290)
         equal(tracker.rows[1].width, 400, "the list's own width")
@@ -1582,11 +1582,47 @@ test("Panels: one sub-section per panel with its own rows; the tracker-wide rows
     db.dots.sections.target = {point = "CENTER", relativePoint = "CENTER", x = 1, y = 2}
     db.dots.panelColors.target = "ff00ff00"
     state.buttons["Target panel: Reset Target panel"]()
-    equal(db.dots.panels.target.health, false)
+    equal(db.dots.panels.target.health, true, "Reset: the new default")
     equal(db.dots.panels.target.sizes.bars.barWidth, 290)
     equal(db.dots.panelColors.target, "ff8787ed")
     equal(db.dots.sections.target.x, 1, "its place stays")
-    equal(db.dots.panels.focus.outlineWidth, 0, "the others keep theirs")
+    equal(db.dots.panels.focus.outlineWidth, 4, "the others keep theirs")
+end)
+
+test("new players get the new tracker look; an existing save keeps its own and the old defaults", function()
+    -- Dyre, 2026-12-08: "make no border, background opacity 100%, name and
+    -- health bar shown the default for new players".
+    local new = fixture({}).ddt.db.dots
+    equal(new.outlineWidth, 0, "new: no outline")
+    equal(new.frame, false, "new: no row background or edge")
+    equal(new.health, true, "new: the health bar")
+    equal(new.healthText, "none", "new: the health text is not changed")
+    equal(new.theme, "bars", "new: the theme is not changed")
+    for _, key in ipairs({"target", "focus", "list"}) do
+        equal(new.panelOpacity[key], 100, key .. ": opacity 100")
+        equal(new.panels[key].outlineWidth, 0, key .. ": no outline")
+        equal(new.panels[key].frame, false, key .. ": no frame")
+        equal(new.panels[key].health, true, key .. ": health bar")
+    end
+    -- An existing save that never changed these: SanitizeDB wrote the old
+    -- defaults at an earlier login, so they are saved and stay.
+    local written = fixture({saved = {dots = {health = false, frame = true, outlineWidth = 3,
+        panels = {target = {health = false, frame = true, outlineWidth = 3}}}}}).ddt.db.dots
+    equal(written.outlineWidth, 3)
+    equal(written.frame, true)
+    equal(written.health, false)
+    equal(written.panels.target.outlineWidth, 3)
+    -- An existing save from before these keys: the old defaults, saved once.
+    local older = fixture({saved = {dots = {theme = "compact"}}}).ddt.db.dots
+    equal(older.outlineWidth, 3, "old: 3 px")
+    equal(older.frame, true, "old: the frame")
+    equal(older.health, false, "old: no health bar")
+    equal(older.panels.focus.frame, true, "old: each panel too")
+    -- A player's own choice stays, either way.
+    local own = fixture({saved = {dots = {health = true, frame = false, outlineWidth = 0}}}).ddt.db.dots
+    equal(own.health, true)
+    equal(own.frame, false)
+    equal(own.outlineWidth, 0)
 end)
 
 test("Panels: the tracker-wide values become each panel's starting values once; repaired; in the profile", function()

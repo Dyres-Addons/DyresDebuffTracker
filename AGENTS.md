@@ -290,6 +290,16 @@ character knows, at its best rank; none for a spell it does not know.
   `ApplyPanelColors` when it exists (at once, also in combat). "Outline
   width" shows when `TRACKER_OUTLINE` exists (every supported Toolkit) and
   rebuilds. Before this, only WTF offered the outline width.
+- New-player look (Dyre, 2026-12-08: "make no border, background opacity
+  100%, name and health bar shown the default for new players"; his
+  screenshot artwork/screenshots/forever-warlock-tracker-bars.png):
+  `DDT.TRACKER_DEFAULTS` = {health true, frame false, outlineWidth 0}
+  (`DDT.OUTLINE_WIDTH.default` 0) for a save with no `dots` table; the rows'
+  defaults (gold marks) and Reset <panel> (SanitizeDB({})) use them. A save
+  that has `dots` uses `DDT.OLD_TRACKER_DEFAULTS` = {health false, frame
+  true, outlineWidth 3} for a missing key. SanitizeDB writes every value
+  back, so existing players already have the old values saved and keep
+  them. Panel opacity stays 100; the health text and theme are unchanged.
 - Per-panel settings (Dyre, 2026-11-21: "1) The show mob health checkbox,
   and text config (health #, %, etc.) settings are missing from the
   Target/Focus/Others boxes. 2) The panel settings need to be organized by

@@ -570,14 +570,16 @@ local function PanelSections(category, layout, master, On, Changed, Rebuilt)
                 true, key == "list" and "Shows the panel for the other mobs you DoT."
                     or "Shows the panel for your " .. key .. "'s DoTs.", Changed), "tracker"), master, On)
         end
-        local health = Nest(OnlyWhenOurs(Flag(category, id .. "HEALTH", "Show mob health", Panel, "health", false,
-            "Turns the line with the mob's name into its health bar.", Rebuilt), "tracker"), master, On)
+        local health = Nest(OnlyWhenOurs(Flag(category, id .. "HEALTH", "Show mob health", Panel, "health",
+            DDT.TRACKER_DEFAULTS.health, "Turns the line with the mob's name into its health bar.", Rebuilt),
+            "tracker"), master, On)
         Nest(OnlyWhenOurs(Choice(category, id .. "HEALTH_TEXT", "Health text", Panel, "healthText", "none",
             HEALTH_TEXTS, "Shows the mob's health after its name, as a number, a percent, or both.",
             Rebuilt), "tracker"), health, function() return PanelOn() and Panel().health end)
         if toolkit.TRACKER_FRAME == true then
-            Nest(OnlyWhenOurs(Flag(category, id .. "FRAME", "Show panel frame", Panel, "frame", true,
-                "Shows the background and border behind each mob's name and DoTs.", Changed), "tracker"), master, On)
+            Nest(OnlyWhenOurs(Flag(category, id .. "FRAME", "Show panel frame", Panel, "frame",
+                DDT.TRACKER_DEFAULTS.frame, "Shows the background and border behind each mob's name and DoTs.",
+                Changed), "tracker"), master, On)
         end
         if key ~= "list" and type(toolkit.TRACKER_OUTLINE) == "table" then
             local outline = DDT.OUTLINE_WIDTH
@@ -882,8 +884,9 @@ local function TrackerSection(category, layout, ctx)
     -- show the debuff bars."; Dyre: "Build parts 1 and 2"). The frame: only
     -- with a Toolkit that has it (TRACKER_FRAME). The outline: TRACKER_OUTLINE.
     if DDT.toolkit and DDT.toolkit.TRACKER_FRAME == true then
-        Nest(OnlyWhenOurs(Flag(category, "DDT_DOTS_FRAME", "Show panel frame", Dots, "frame", true,
-            "Shows the background and border behind each mob's name and DoTs.", Changed), "tracker"), master, On)
+        Nest(OnlyWhenOurs(Flag(category, "DDT_DOTS_FRAME", "Show panel frame", Dots, "frame",
+            DDT.TRACKER_DEFAULTS.frame, "Shows the background and border behind each mob's name and DoTs.",
+            Changed), "tracker"), master, On)
     end
     if DDT.toolkit and type(DDT.toolkit.TRACKER_OUTLINE) == "table" then
         local outline = DDT.OUTLINE_WIDTH
@@ -901,9 +904,9 @@ local function TrackerSection(category, layout, ctx)
                 Rebuilt), "tracker"), master, On)
         end
     end
-    local health = Nest(OnlyWhenOurs(Flag(category, "DDT_DOTS_HEALTH", "Show mob health", Dots, "health", false,
-        "Turns the line with the mob's name into its health bar.", Rebuilt), "tracker"),
-        master, On)
+    local health = Nest(OnlyWhenOurs(Flag(category, "DDT_DOTS_HEALTH", "Show mob health", Dots, "health",
+        DDT.TRACKER_DEFAULTS.health, "Turns the line with the mob's name into its health bar.", Rebuilt),
+        "tracker"), master, On)
     Nest(OnlyWhenOurs(Choice(category, "DDT_DOTS_HEALTH_TEXT", "Health text", Dots, "healthText", "none",
         HEALTH_TEXTS, "Shows the mob's health after its name, as a number, a percent, or both.", Rebuilt), "tracker"),
         health,

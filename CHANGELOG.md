@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0
+### Other changes
+
+- New players now start with a cleaner DoT tracker: each mob's name sits on its health bar, with your DoT bars under it, and there's no background box or border around them. This only changes the starting look for characters new to Dyre's Debuff Tracker. If you already use it, your settings stay exactly as they are. Want the new look? Turn on "Show mob health", turn off "Show panel frame", and set "Outline width" to 0 for each panel on the DoT Tracker page.
+
 ## 1.9.2
 ### Other changes
 

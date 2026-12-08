@@ -53,6 +53,8 @@ remove them from the project's gallery.
 | artwork/screenshots/dots-and-dies.png | DoTs and DIES | Your DoTs show on the mob's nameplate, your target frame, and the tracker. DIES shows up when your DoTs will finish the mob, so you can stop casting and move on. |
 | artwork/screenshots/nameplate-dots.png | Nameplate dots | Colored dots over a nameplate show which of your DoTs are on that mob. A grey dot is one it still needs. |
 | artwork/screenshots/fear-timers.png | Fear timers | Every mob you Fear gets a bar with its time left, your focus first, so you know when to Fear it again. |
+| artwork/screenshots/forever-warlock-tracker-bars.png | DoT bars | Each mob's name sits on its health bar, with a bar per DoT under it and the time left on the right. DIES shows on the tracker and your target frame when your DoTs will finish the mob. |
+| artwork/screenshots/forever-warlock-tracker-compact.png | Compact look | The Compact look puts each mob on one short row: its health bar, then an icon for each DoT with the time left. DIES shows beside the row when your DoTs will finish the mob. |
 
 ## Description
 
