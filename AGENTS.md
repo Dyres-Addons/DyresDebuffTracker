@@ -555,8 +555,9 @@ character knows, at its best rank; none for a spell it does not know.
   1293695, warcraft.wiki.gg, warcraftmaps.com), not yet checked in client:
   TESTING.md has the /dump. No charge count (the debuff's applications,
   2/4/6 by rank). Preview (the lead, 2026-11-21: Dyre's Warlock is
-  Affliction and low level, so he cannot apply the Brand): the "Preview"
-  button and `/ddt preview brand` (also `/ddt preview`) call
+  Affliction and low level, so he cannot apply the Brand): the "Show"
+  button and `/ddt show brand` (DDT 1.11.0, the same word as `/dbr show`;
+  `/ddt preview brand` and `/ddt preview` still work) call
   `DDT.PreviewBrand` -> `arcs:TogglePreview()` ("started", "stopped", "no
   plate"; a chat line each, `DDT.BRAND_PREVIEW_TEXT`). It is our own frame
   drawn with the same `look.Draw` (not an engine button, no aura, nothing
@@ -609,11 +610,11 @@ character knows, at its best rank; none for a spell it does not know.
   offset (0-60, 36, Dyre 2026-11-23: "Keep the default at 36"; clear of
   the frozen arc at the defaults), size (50-200, 100)}, in SanitizeDB
   and the profile (`DDT.RefreshChill`). Options `ChillSection` after
-  FrostSection: "Show", "Size", "Height above nameplate", "Preview"
-  (`DDT.PreviewChill`; the preview frame's bar is set to
+  FrostSection: "Show", "Size", "Height above nameplate", the "Show"
+  button (`DDT.PreviewChill`; the preview frame's bar is set to
   `DDT.CHILL_PREVIEW` = 3; `look.Draw` gets a 4th argument, `preview`), and
-  "Reset Winter's Chill". `/ddt preview chill`, and `/ddt preview` for a
-  Mage.
+  "Reset Winter's Chill". `/ddt show chill` (DDT 1.11.0); the old
+  `/ddt preview chill`, and `/ddt preview` for a Mage, still work.
 - Winter's Chill talent gate, Mage (Dyre, 2026-11-23, via the lead: "make
   sure this only shows if the player has the talent for it"). Frost.lua:
   `DDT.CHILL_TALENTS` = 11180 (rank 1; TalentsForeverBook Data.lua: max 5,
