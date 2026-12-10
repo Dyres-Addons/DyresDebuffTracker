@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.11.0
+### Features
+
+- The DoT tracker's size rows now say which look they're for, like "Compact icon size" and "Bar line height". The rows for the look you don't use are greyed out, and before, two rows called "Text size" made the page look broken.
+
+- Dyre's Toolkit 2.26.0 adds "Copy layout from" to the Profile section, and your DoT tracker comes along: each panel's place, its size, and which way it grows. Your colors, look, and DoT order stay yours, so a Priest's layout fits a Druid without touching their DoTs.
+
+- Druids, your Faerie Fire is on the DoT tracker now, in its own slot at the top, like a Warlock's curse. It covers Faerie Fire and Faerie Fire (Feral). Keep it up on the boss without guessing. It does no damage, so it never counts toward DIES. This needs Dyre's Toolkit 2.26.0 or later. Thanks to Gortmeister on CurseForge for asking!
+
+- Nameplates cluttering your screen? Pick "Hide enemy" or "Hide all" for "Hide nameplates" on the DoTs page. Those nameplates go invisible, but your DoT dots and crowd control timers stay right where they were. "Hide enemy" keeps the plates on friendly players and town NPCs. Pick "Don't hide" and they're all back. Thanks to ShadowTech87 on CurseForge for the idea!
+
+### Other changes
+
+- To see the Demonic Brand pentagram or the Winter's Chill arc on your target, type `/ddt show brand` (or `/ddt show chill`). That matches `/dbr show` in Dyre's Buff Reminders, so one word works for both. The buttons on the Debuff Cues page say "Show" now too. The old `/ddt preview` still works, so your macros and habits won't break.
+
 ## 1.10.0
 ### Other changes
 
@@ -61,6 +76,8 @@
 
 ### Features
 
+- Dyre's Toolkit 2.26.0 adds "Copy layout from" to the Profile section, and your DoT tracker comes along: each panel's place, its size, and which way it grows. Your colors, look, and DoT order stay yours, so a Priest's layout fits a Druid without touching their DoTs.
+
 - **Settings in Warlock Tools Forever and Mage Tools Forever**: with Dyre's
   Toolkit 2.17.0 or later, their DoT Tracker, DoTs, Control, and Polymorph
   pages show the Debuff Tracker's own settings, not only a button to open
@@ -108,6 +125,8 @@
 
 ### Features
 
+- Dyre's Toolkit 2.26.0 adds "Copy layout from" to the Profile section, and your DoT tracker comes along: each panel's place, its size, and which way it grows. Your colors, look, and DoT order stay yours, so a Priest's layout fits a Druid without touching their DoTs.
+
 - **Winter's Chill stack chime on WoW: Forever** (Mages): a note when your
   Winter's Chill goes on your target, and another note as each stack after
   it goes on. The game plays the sounds, so they work in combat. WoW:
@@ -139,6 +158,8 @@
 
 ### Features
 
+- Dyre's Toolkit 2.26.0 adds "Copy layout from" to the Profile section, and your DoT tracker comes along: each panel's place, its size, and which way it grows. Your colors, look, and DoT order stay yours, so a Priest's layout fits a Druid without touching their DoTs.
+
 - **Winter's Chill** (Mages, both clients): five blue frost balls above an
   enemy's nameplate while your Winter's Chill is on it. One more ball turns
   white with each stack, up to 5, as combo points. The game lights the
@@ -168,6 +189,8 @@
 
 ### Features
 
+- Dyre's Toolkit 2.26.0 adds "Copy layout from" to the Profile section, and your DoT tracker comes along: each panel's place, its size, and which way it grows. Your colors, look, and DoT order stay yours, so a Priest's layout fits a Druid without touching their DoTs.
+
 - **Demonic Brand** (Warlocks, WoW: Forever): a glowing red pentagram above
   an enemy's nameplate while your Demonic Brand is on it. Your Searing Pain
   puts the Brand on; recast it when the pentagram goes. Only your own Brand
@@ -186,6 +209,8 @@
 ## 1.4.0
 
 ### Features
+
+- Dyre's Toolkit 2.26.0 adds "Copy layout from" to the Profile section, and your DoT tracker comes along: each panel's place, its size, and which way it grows. Your colors, look, and DoT order stay yours, so a Priest's layout fits a Druid without touching their DoTs.
 
 - The DoTs page has a **Panels** section with one part each for the
   **Target**, **Focus**, and **Others** panels. Each panel has its own
@@ -246,6 +271,8 @@
 
 ### Features
 
+- Dyre's Toolkit 2.26.0 adds "Copy layout from" to the Profile section, and your DoT tracker comes along: each panel's place, its size, and which way it grows. Your colors, look, and DoT order stay yours, so a Priest's layout fits a Druid without touching their DoTs.
+
 - Mage: frozen and chilled arcs above enemy nameplates, on by default. An
   arc of ice crystals shows while the mob is Frozen, so Shatter works on it (Frost
   Nova from any Mage, and Frostbite's freeze). A thin arc of frost and snowflakes shows
@@ -266,6 +293,8 @@
 
 ### Features
 
+- Dyre's Toolkit 2.26.0 adds "Copy layout from" to the Profile section, and your DoT tracker comes along: each panel's place, its size, and which way it grows. Your colors, look, and DoT order stay yours, so a Priest's layout fits a Druid without touching their DoTs.
+
 - Hide empty DoT slots: a new checkbox on the DoTs page (off by default).
   A DoT shows only while it is on the mob. The empty places stay, so the
   DoTs do not move. The target and focus rows then do not recast a DoT when
@@ -282,6 +311,8 @@
 
 ### Features
 
+- Dyre's Toolkit 2.26.0 adds "Copy layout from" to the Profile section, and your DoT tracker comes along: each panel's place, its size, and which way it grows. Your colors, look, and DoT order stay yours, so a Priest's layout fits a Druid without touching their DoTs.
+
 - Warrior: Hamstring on the crowd-control bar, one bar per mob, so you
   see each slowed mob's time left. It needs a Dyre's Toolkit with
   Hamstring in its Warrior table (2.10.2 or newer).
@@ -291,6 +322,8 @@
 ## 1.1.0
 
 ### Features
+
+- Dyre's Toolkit 2.26.0 adds "Copy layout from" to the Profile section, and your DoT tracker comes along: each panel's place, its size, and which way it grows. Your colors, look, and DoT order stay yours, so a Priest's layout fits a Druid without touching their DoTs.
 
 - Tracker size: a slider on the DoTs page, from 75% to 125% (default
   100%). It sets the length of the DoT bars in the Bars look and the size
@@ -305,6 +338,8 @@
 ## 1.0.1
 
 ### Features
+
+- Dyre's Toolkit 2.26.0 adds "Copy layout from" to the Profile section, and your DoT tracker comes along: each panel's place, its size, and which way it grows. Your colors, look, and DoT order stay yours, so a Priest's layout fits a Druid without touching their DoTs.
 
 - First public release. Needs Dyre's Toolkit 2.9.1 or later.
 - The DoT tracker: rows for your target, your focus, and other mobs you

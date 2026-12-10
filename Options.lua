@@ -23,6 +23,14 @@ local HEALTH_TEXTS = {{"none", "None"}, {"number", "Number"}, {"percent", "Perce
 local PANEL_NAMES = {{"target", "Target"}, {"focus", "Focus"}, {"list", "Others"}}
 local SIZE_LABELS = {iconSize = "Icon size", nameWidth = "Name width", textScale = "Text size",
     barWidth = "Bar width", lineHeight = "Line height"}
+-- A look's row names say the look (Dyre, 2026-12-09, after Dyra's page showed
+-- two greyed "Text size" and "Name position" rows: "Yes, rename them").
+local function LookLabel(theme, label)
+    if label:sub(1, 4) == "Bar " then
+        return label
+    end
+    return (theme == "bars" and "Bar " or "Compact ") .. label:lower()
+end
 local SIZE_TIPS = {nameWidth = "The room for the mob's name beside the icons."}
 local NAME_POSITION_LABELS = {left = "Left", right = "Right", above = "Above", below = "Below"}
 local FILLS = {{"stripes", "Stripes"}, {"solid", "Solid"}, {"bar", "Bar texture"}}
@@ -444,7 +452,7 @@ local function ChillSection(category, layout)
     NeedsKnown(Nest(Slider(category, "DDT_CHILL_OFFSET", "Height above nameplate", Chill, "offset", offset.default,
         offset.min, offset.max, Tip("How far above the nameplate the arc sits."), DDT.RefreshChill), master, On),
         known)
-    NeedsKnown(GreyLabel(Button(layout, "Preview Winter's Chill", "Preview", DDT.PreviewChill,
+    NeedsKnown(GreyLabel(Button(layout, "Show on your target", "Show", DDT.PreviewChill,
         Tip("Shows the arc on your target's nameplate so you can set its size and height. Press again to hide "
             .. "it."))),
         known)
@@ -504,7 +512,7 @@ local function BrandSection(category, layout)
     NeedsKnown(Nest(Slider(category, "DDT_BRAND_OFFSET", "Height above nameplate", Brand, "offset", offset.default,
         offset.min, offset.max, Tip("How far above the nameplate the pentagram sits."), DDT.RefreshBrand), master,
         On), known)
-    NeedsKnown(GreyLabel(Button(layout, "Preview Demonic Brand", "Preview", DDT.PreviewBrand,
+    NeedsKnown(GreyLabel(Button(layout, "Show on your target", "Show", DDT.PreviewBrand,
         Tip("Shows the pentagram on your target's nameplate so you can set its size and height. Press again to "
             .. "hide it."))),
         known)
@@ -603,7 +611,7 @@ local function PanelSections(category, layout, master, On, Changed, Rebuilt)
             for _, spec in ipairs(DDT.SIZE_SPECS[theme]) do
                 local label = SIZE_LABELS[spec.key]
                 local setting = Register(category, id .. theme:upper() .. "_" .. spec.key:upper(),
-                    Settings.VarType.Number, label, spec.default,
+                    Settings.VarType.Number, LookLabel(theme, label), spec.default,
                     function() return Sizes()[spec.key] end,
                     function(value)
                         if type(value) == "number" then
@@ -633,7 +641,8 @@ local function PanelSections(category, layout, master, On, Changed, Rebuilt)
             for _, position in ipairs(DDT.NAME_POSITIONS[theme]) do
                 positions[#positions + 1] = {position, NAME_POSITION_LABELS[position]}
             end
-            Nest(ForLook(OnlyWhenOurs(Choice(category, id .. theme:upper() .. "_NAMEPOSITION", "Name position", Sizes,
+            Nest(ForLook(OnlyWhenOurs(Choice(category, id .. theme:upper() .. "_NAMEPOSITION",
+                LookLabel(theme, "Name position"), Sizes,
                 "namePosition", DDT.DEFAULT_NAME_POSITION[theme], positions,
                 "Where the mob's name sits in this panel's rows.", Rebuilt), "tracker"), ThisLook), master, On,
                 {"DDT_DOTS_THEME"})
@@ -825,7 +834,8 @@ local function TrackerSection(category, layout, ctx)
         for _, spec in ipairs(DDT.SIZE_SPECS[theme]) do
             local label = SIZE_LABELS[spec.key]
             local setting = Register(category, "DDT_DOTS_" .. theme:upper() .. "_"
-                .. spec.key:upper(), Settings.VarType.Number, label, spec.default,
+                .. spec.key:upper(), Settings.VarType.Number, LookLabel(theme, label),
+                spec.default,
                 function() return Sizes()[spec.key] end,
                 function(value)
                     if type(value) == "number" then
@@ -854,7 +864,8 @@ local function TrackerSection(category, layout, ctx)
         for _, key in ipairs(DDT.NAME_POSITIONS[theme]) do
             positions[#positions + 1] = {key, NAME_POSITION_LABELS[key]}
         end
-        Nest(ForLook(OnlyWhenOurs(Choice(category, "DDT_DOTS_" .. theme:upper() .. "_NAMEPOSITION", "Name position",
+        Nest(ForLook(OnlyWhenOurs(Choice(category, "DDT_DOTS_" .. theme:upper() .. "_NAMEPOSITION",
+            LookLabel(theme, "Name position"),
             Sizes, "namePosition", DDT.DEFAULT_NAME_POSITION[theme], positions,
             "Where the mob's name sits in each row.", Rebuilt), "tracker"), ThisLook), master, On, {"DDT_DOTS_THEME"})
     end
@@ -980,6 +991,13 @@ local function DotsSection(category, layout, ctx)
     Nest(OnlyWhenOurs(Slider(category, "DDT_DOTS_PLATES_OPACITY", "Nameplate dot opacity", Dots, "plateDotsOpacity",
         100, 10, 100, "How solid the nameplate dots are.",
         DDT.RefreshPlateDotsOpacity), "tracker"), plates, PlatesOn)
+    -- Hide nameplates (ShadowTech87 on CurseForge, 2026-12-09): the game's
+    -- plates turn invisible but keep working, so the marks on them stay.
+    -- Three choices (Dyre, 2026-12-09: "Hide All, Hide Enemy, or Don't Hide").
+    Nest(Choice(category, "DDT_DOTS_HIDE_PLATES", "Hide nameplates", Dots, "hidePlates", "none",
+        {{"all", "Hide all"}, {"enemy", "Hide enemy"}, {"none", "Don't hide"}},
+        "Makes the chosen nameplates invisible, but your DoT dots and timers on them still show.",
+        function() DDT.RefreshHidePlates() end), master, On)
     -- Each DoT's place, color, and nameplate dot (WTF's DoTs page, moved here).
     local slots = DDT.classData.dots or {}
     if #slots > 0 then

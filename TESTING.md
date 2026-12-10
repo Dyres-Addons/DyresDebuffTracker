@@ -134,8 +134,8 @@ Magic), and warcraft.wiki.gg "Winter's Chill" (5 stacks).
       apply at once. Reset Winter's Chill puts back on, 100%, 36. The heading
       "Winter's Chill" follows "Frozen and chilled". Other classes have no
       such rows.
-- [ ] Preview: target a mob with its nameplate showing and press "Preview"
-      (or `/ddt preview chill`). Three of five segments are white. Size and
+- [ ] Show on your target (Winter's Chill): target a mob with its nameplate showing and press "Show"
+      (or `/ddt show chill`). Three of five segments are white. Size and
       Height change it at once. Press again, or change target: it goes.
 - [ ] Classic Era with Dyre's Toolkit older than 2.11.0: only the first
       segment lights, at any stack count.
@@ -160,7 +160,7 @@ counts as known, so a broken check never hides the arc for everyone.
       talents): `chill talent not known`. No arc on a mob with another
       Mage's Winter's Chill; no chime (Forever: `registered=false
       sounds=0`). The Winter's Chill rows show greyed, and each tooltip says
-      "Needs the Winter's Chill talent (Frost)". Preview still shows the arc.
+      "Needs the Winter's Chill talent (Frost)". The "Show on your target" button still shows the arc.
 - [ ] Learn the talent out of combat: the arc and the chime work at once,
       with no /reload. Remove it (reset talents): they stop at once.
 - [ ] If `chill talent unreadable` ever shows, the arc and chime still work:
@@ -259,14 +259,14 @@ rank), warcraft.wiki.gg "Demonic Brand", and warcraftmaps.com
       "Demonic Brand" rows. On Classic Era a Warlock has none either.
 - [ ] With Plater, Threat Plates, Platynator, or EllesmereUI: the pentagram
       sits above their health bar.
-- [ ] Preview, with no talent (an Affliction or low-level Warlock): target a
-      mob with its nameplate showing and press "Preview" (or `/ddt preview
+- [ ] Show on your target (Demonic Brand), with no talent (an Affliction or low-level Warlock): target a
+      mob with its nameplate showing and press "Show" (or `/ddt show
       brand`). The pentagram and its pulsing glow show above its plate. Move
-      Size and Height: it changes at once. Press Preview again: it goes.
+      Size and Height: it changes at once. Press Show again: it goes.
       Start it again and change target: it goes. Start it, then move away
       until the plate goes: it goes. No target or no plate: a chat line says
       so, nothing shows. In combat: it works, with no Lua error and no
-      "blocked action" message. Turn "Show" off: the preview stays (it is
+      "blocked action" message. Turn the "Show" setting off: the pentagram stays (it is
       for tuning).
 
 ## In-client checks: settings sections in WTF and MTF (Toolkit 2.17.0)
@@ -285,6 +285,15 @@ WTF draws all three, MTF draws "control" (its Polymorph page).
 - [ ] WTF's DoTs page: "Show DoT dots on nameplates" and the rows under it
       are greyed while DDT's DoT tracker is off (Enable on WTF's DoT Tracker
       page).
+- [ ] Hide nameplates (DoTs page, also on WTF's): pick "Hide enemy" in a
+      town with friendly nameplates on: the friendly players' and NPCs'
+      plates stay, a hostile mob's goes. "Hide all": the friendly plates go
+      too. Then, with "Hide enemy", enemy nameplates and the nameplate dots on: The plates' health bars and
+      names go, the DoT dots and control timers stay, and clicking where a
+      plate was still targets the mob. They stay hidden through a target
+      change, new mobs coming into view, combat, and a dungeon (no Lua
+      error). Turn it off: they come back at once; with the DoT tracker's
+      Enable off, too. Your personal resource display stays.
 - [ ] WTF's Control page (Toolkit with SETTINGS_SECTIONS_VERSION 2): Bar
       size moves the control bar; DDT's Crowd control page shows the same
       size. With version 1 the size rows are only on DDT's page.
@@ -479,6 +488,7 @@ tooltip AddOn) and its duration.
 | Class | Spell | IDs | Check |
 | --- | --- | --- | --- |
 | Druid | Lacerate | 414644, 1235826, 1235827 (trainer, G2G-F); 1328616, 1328617, 414647 (WT group; 1328617 is TFB's talent) | Which ID the debuff shows; its duration; its tick interval (3 s assumed). With no tooltip duration, it gets no prediction. |
+| Druid | Faerie Fire | 770, 778, 9749, 9907; Faerie Fire (Feral) 16857, 17390, 17391, 17392 (Classic) | Which ID the debuff shows on Forever; its 40 s duration; the slot shows on the tracker with no DIES share. |
 | Mage | Frostfire Bolt | 401502, 1237312, 1237313 (G2G-F) | The name; the debuff ID; its duration; its tick interval (3 s assumed); on a hit, `/ddt debug` shows its ticks counting ("tick N of M"), which needs UNIT_COMBAT school 20 (Fire + Frost, from Does It Die). |
 | Hunter | Wyvern Sting | 24335 (G2G-F) | The name; the debuff ID; its duration (12 s on Era). |
 | Rogue | Blind | 2094 | In Good-to-Go's class list, not a trainer spell there: is it learnable, and is the ID the same? |

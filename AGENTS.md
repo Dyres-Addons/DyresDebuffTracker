@@ -267,6 +267,36 @@ character knows, at its best rank; none for a spell it does not know.
   unreleased Toolkit; 2.10.2 lacks it); a change calls `Rebuild` (out of
   combat). The Toolkit draws no placeholders, keeps every slot's place, and
   makes no secure slots on the target and focus rows (no recast clicks).
+- Hide nameplates (ShadowTech87 on CurseForge, 2026-12-09: plates clutter
+  the screen while the tracker shows the DoTs; Dyre: hide them "without
+  disabling them"): `db.dots.hidePlates`, "all", "enemy", or "none"
+  (default; `DDT.HIDE_PLATES`; Dyre, 2026-12-09, after trying the first
+  build, which hid every plate: "I don't personally like it; especially
+  running around town", then "Give it 3 options. Hide All, Hide Enemy, or
+  Don't Hide"), in SanitizeDB (the draft's boolean true reads as "all") and
+  the profile. "enemy" hides a plate only when `UnitCanAttack("player",
+  unit)` is true and not secret (the event's unit, else
+  `plate.namePlateUnitToken` or `UnitFrame.unit`); UNIT_FLAGS and
+  UNIT_FACTION on a nameplate unit apply it again. Engines.lua `DDT.StartHidePlates` (in
+  `DDT.Start`, every class) sets `plate.UnitFrame:SetAlpha(0)` on
+  NAME_PLATE_UNIT_ADDED and on PLAYER_TARGET_CHANGED for every plate
+  (`C_NamePlate.GetNamePlates`), while `dots.enabled` and a hide choice; off
+  sets alpha 1 on only the frames it hid. Never your own plate, never a
+  forbidden plate or UnitFrame. Not the nameplate alpha CVars (the lead's
+  call, Dyre agreed by running the probe): they fade the whole plate, and
+  our marks are its children (PlateDots, control timers, Frost.lua arcs:
+  `SetParent(plate)`), and the client saves CVars, so they would outlive
+  this AddOn; this way nothing outlives it, and Dyre's Toolkit needs no undo
+  watcher. The plate's damage-to-come block sits on the health bar, so it
+  hides with it. Probe in client on Forever (Dyre, 2026-12-09): plate not
+  forbidden, UnitFrame there, SetAlpha(0) hid it, DoT dots stayed, no
+  error. The built setting checked in client the same day (Dyre: "it works
+  as described"; he does not like it for himself, "especially running
+  around town": friendly plates hide too). Dropdown "Hide nameplates"
+  (`DDT_DOTS_HIDE_PLATES`: "Hide all", "Hide enemy", "Don't hide", in
+  Dyre's order) in the "dots"
+  section after the plate dot rows, under the tracker's Enable; WTF shows
+  it through the section, MTF does not (it draws only "control").
 - Panel switches (a player, 2026-11-19: "Is there a way to disable the
   target dot window or hide it?"; Dyre: "a 3 panels toggle show/off, default
   to show. A checkbox is fine for now."): `db.dots.show = {target, focus,
@@ -468,6 +498,14 @@ character knows, at its best rank; none for a spell it does not know.
     uses them.
   - No account table: DDT has none (Dyre: account settings are not in a
     profile).
+  Layout copy (Toolkit 2.26.0 "Copy layout from"; Dyre, 2026-12-09: "add
+  the tracker panels to the layout copy"): the part passes `layout =
+  DDT.LAYOUT_PATHS` (Engines.lua): `dots.position`, `dots.sections`,
+  `dots.grow`, `dots.trackerSize`, `dots.sizes`, and each panel's
+  `trackerSize` and `sizes`. The panels are not widgets, so the Toolkit
+  cannot find them itself; the control bar is a widget and needs no path.
+  Colors, theme, order, and class cues stay (Dyre: class frames copy only
+  between characters of the same class). An older Toolkit ignores `layout`.
   `DDT.ProfileSettings(settings)`: any table (empty, partial, older, newer,
   another class's) through SanitizeDB with this character's class table;
   only dots, predict, control, frost, brand, wintersChill, toolsImported, chimeImported, and macrosOwned are kept; never errors.

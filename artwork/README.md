@@ -108,7 +108,11 @@ titles and captions are in docs/CURSEFORGE_LISTING.md):
   nameplate dots (three lit, two grey), the DoT icons, and DIES. The pet's
   name and a damage number overlap the bar.
 - `screenshots/fear-timers.png`: two Fear bars, "Focus: Greymist Raider" and
-  "Greymist Coastrunner", 7 s each. Also in Warlock Tools Forever's gallery.
+  "Greymist Coastrunner", 7 s each. Retired 2026-12-08 (Dyre: "shows the
+  fear timer version with the same-named-mob bug"): it is from before DDT
+  1.8.2, and the two rows at the same 7 s look like one Fear drawn twice,
+  the bug 1.8.2 fixed. Not in either listing; remove it from both CurseForge
+  galleries. Replace it with a new shot of two Fears with different times.
 
 `screenshots/forever-warlock-tracker-bars.png` is Dyre's Forever screenshot
 (2026-12-08, a Warlock on a Greymist Oracle, taken with Dyre's Toolkit
@@ -124,8 +128,22 @@ Corruption (12 s). It shows the default look for new players (Dyre,
 and four DoT icons, and the tracker's Compact row with DIES outside its left
 edge, the health bar "Grey..." with the striped block and "71% | 408", then
 Curse of the Elements (5 m), Bane of Agony (16 s), Corruption (15 s), and
-Immolate (11 s). DIES outside the row is Toolkit 2.25.2's: upload it once
-that is released. Never change or overwrite it.
+Immolate (11 s). DIES outside the row is Toolkit 2.25.2's (released
+2026-12-08). Never change or overwrite it.
+
+`screenshots/forever-warlock-tracker-looks.png` is a composite of the two
+shots above (2026-12-08, Dyre: "create a composite of the 2 new tracker bars
+that looks presentable"): Bars over Compact, each with a gold title and a
+one-line caption, on a dark background with a gold border, 1143 x 696. It
+was drawn with WPF (PresentationCore) in PowerShell from the two PNGs, at
+their own pixel size. Make it again from those two files if either changes.
+
+`screenshots/forever-warlock-demonic-brand.png` is Dyre's Forever screenshot
+(2026-12-08, a Warlock on a Giant Foreststrider), converted from his WebP to
+PNG with the Windows image codecs: the red Demonic Brand pentagram over the
+plate, the nameplate dots (Curse lit), the DoT icons beside the plate, and
+the striped damage-to-come block on the plate's health bar; a second mob
+(Moonstalker Sire) shows four grey dots. Never change or overwrite it.
 
 They replace the Classic Era crops above in the listing: `dots-and-dies.png`
 replaces `overview-prediction.png`, `overview-dies.png`,

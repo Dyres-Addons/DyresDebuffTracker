@@ -41,6 +41,10 @@ Compatibility).
   the Target and Focus panels; 0 removes it.
 - Optional dots on nameplates: one per DoT, colored while it is up, with
   their height and opacity, and a switch for each DoT's dot.
+- **Hide nameplates**: Hide all, Hide enemy, or Don't hide (the default).
+  The chosen nameplates turn invisible but keep working, so the DoT dots,
+  timers, and arcs on them still show. Your own nameplate stays. Nothing is saved outside this AddOn, so the
+  plates come back if you turn it off or remove the AddOn.
 - Each look's own sizes: Compact's icon size, name width, and text size;
   Bars' bar width, line height, and text size; and the name's place.
   **Reset size** puts the look back.
@@ -125,12 +129,12 @@ over, your bar's settings are copied here once.
   so they work in combat.
 - Only your own Winter's Chill shows, and only while you know the Winter's
   Chill talent (any rank): without it, no arc and no chime, and the rows
-  are greyed. **Preview** still works.
+  are greyed. The **Show on your target** button still works.
 - On by default for Mages. "Winter's Chill" on the Debuff Cues page: **Show**,
   **Size** (50% to 200%, default 100%), **Height above nameplate** (0 to 60
-  pixels, default 36, above the frozen and chilled arcs), **Preview**, and
+  pixels, default 36, above the frozen and chilled arcs), **Show on your target**, and
   **Reset Winter's Chill**. Changes apply at once.
-- **Preview** (or `/ddt preview chill`): three of five segments white on your
+- **Show on your target** (or `/ddt show chill`): three of five segments white on your
   target's nameplate with no Winter's Chill on it, so you can set Size and
   Height. Press it again, change target, or log out to end it.
 - On Classic Era the segments count stacks with Dyre's Toolkit 2.11.0 or
@@ -158,9 +162,9 @@ over, your bar's settings are copied here once.
   demon.
 - On by default for Warlocks on WoW: Forever. "Demonic Brand" on the Debuff
   Cues page: **Show**, **Size** (50% to 200%, default 100%), **Height above
-  nameplate** (0 to 60 pixels, default 10), **Preview**, and **Reset
+  nameplate** (0 to 60 pixels, default 10), **Show on your target**, and **Reset
   Demonic Brand**. Changes apply at once.
-- **Preview** (or `/ddt preview brand`): the pentagram on your target's
+- **Show on your target** (or `/ddt show brand`): the pentagram on your target's
   nameplate with no Brand on it, also without the talent, so you can set
   Size and Height. Press it again, change target, or log out to end it. The game draws the pentagram, so it works in
   combat. It sits on the bar of Plater, Threat Plates, and the other
@@ -173,7 +177,7 @@ over, your bar's settings are copied here once.
 | --- | --- | --- |
 | Warlock | Your curse, your Bane (Agony, Doom, or Havoc on WoW: Forever; Curse of Agony on Classic Era), Corruption, Immolate, Siphon Life | Fear, Banish; Enslave Demon and Howl of Terror (message only) |
 | Mage | The DoT parts of Fireball, Pyroblast, and Frostfire Bolt | Polymorph |
-| Druid | Moonfire, Insect Swarm, Entangling Roots, Rake, Rip, Pounce, Lacerate | Hibernate, Entangling Roots (one bar per mob) |
+| Druid | Moonfire, Insect Swarm, Entangling Roots, Rake, Rip, Pounce, Lacerate, Faerie Fire | Hibernate, Entangling Roots (one bar per mob) |
 | Hunter | Serpent Sting, Immolation Trap | Scare Beast, Wyvern Sting, Freezing Trap (message only) |
 | Priest | Shadow Word: Pain, Devouring Plague, Holy Fire | Shackle Undead, Psychic Scream (message only) |
 | Rogue | Rupture, Garrote | Sap, Blind |
@@ -203,7 +207,7 @@ for its class, and this AddOn's pages say so.
 - `/ddt reset_focus`: checks the focus target again for all of Dyre's
   AddOns.
 - `/ddt debug`: what the trackers see.
-- `/ddt preview chill` (Mage) and `/ddt preview brand` (Warlock): the
+- `/ddt show chill` (Mage) and `/ddt show brand` (Warlock): the
   Winter's Chill arc or the Demonic Brand pentagram on your target's
   nameplate, to set their size and height.
 - `/debufftracker` works the same, in case another AddOn uses `/ddt`.

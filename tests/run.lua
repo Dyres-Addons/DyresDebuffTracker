@@ -151,7 +151,7 @@ end
 local SPELLS = {[172] = "Corruption", [348] = "Immolate", [980] = "Curse of Agony", [5782] = "Fear",
     [710] = "Banish", [6358] = "Seduction", [118] = "Polymorph", [5484] = "Howl of Terror",
     -- The other classes' first ranks (the class gate).
-    [133] = "Fireball", [11366] = "Pyroblast", [8921] = "Moonfire", [339] = "Entangling Roots",
+    [133] = "Fireball", [11366] = "Pyroblast", [8921] = "Moonfire", [770] = "Faerie Fire", [339] = "Entangling Roots",
     [2637] = "Hibernate", [1978] = "Serpent Sting", [1513] = "Scare Beast", [589] = "Shadow Word: Pain",
     [9484] = "Shackle Undead", [1943] = "Rupture", [6770] = "Sap", [2094] = "Blind", [8050] = "Flame Shock",
     [772] = "Rend", [5246] = "Intimidating Shout", [1715] = "Hamstring", [2878] = "Turn Undead", [20066] = "Repentance",
@@ -860,7 +860,7 @@ end
 -- Every new class (the class gate, lead 2026-11-14): what its table makes.
 -- {class, className, spellbook, dots?, control?, the Focus box key, macros written}
 local CLASS_ROWS = {
-    {"DRUID", "Druid", {{8921, "Moonfire"}, {339, "Entangling Roots"}, {2637, "Hibernate"}}, true, true, "roots",
+    {"DRUID", "Druid", {{770, "Faerie Fire"}, {8921, "Moonfire"}, {339, "Entangling Roots"}, {2637, "Hibernate"}}, true, true, "roots",
         {"! Hibernate"}},
     {"HUNTER", "Hunter", {{1978, "Serpent Sting"}, {1513, "Scare Beast"}}, true, true, "scarebeast", {}},
     {"PRIEST", "Priest", {{589, "Shadow Word: Pain"}, {9484, "Shackle Undead"}}, true, true, nil, {"! Shackle"}},
@@ -1008,7 +1008,59 @@ test("a Druid's Entangling Roots is in the DoT tracker and on the crowd-control 
     equal(ddt.controlTracker:KnowsAny(), true)
     assert(state.settings.DDT_ANNOUNCE_ROOTS, "announced as crowd control")
     local order = table.concat(ddt.db.dots.order, ",")
-    equal(order, "moonfire,insect,roots,rake,rip,pounce,lacerate")
+    -- Toolkit 2.26.0 puts Faerie Fire first; the CI copy (2.22.0) has none.
+    local known = "moonfire,insect,roots,rake,rip,pounce,lacerate"
+    assert(order == known or order == "faerie," .. known, "Druid slot order: " .. order)
+end)
+
+test("a slot new to the class table lands in its table place in a saved order", function()
+    local ddt = fixture({}).ddt
+    local slots = {{key = "a"}, {key = "b"}, {key = "c"}, {key = "d"}}
+    local function Order(saved)
+        local db = ddt.SanitizeDB({dots = {order = saved}}, {dots = slots})
+        return table.concat(db.dots.order, ",")
+    end
+    equal(Order({"b", "c", "d"}), "a,b,c,d", "first in the table: before the next slot the save has")
+    equal(Order({"d", "b", "a"}), "d,b,c,a", "after the slot before it in the table")
+    equal(Order({"a", "b"}), "a,b,c,d", "after the last, at the end")
+    equal(Order({"d", "a"}), "d,a,b,c", "two missing keep their table order")
+    equal(Order({"a", "b", "c", "d"}), "a,b,c,d", "a full save is kept as it is")
+end)
+
+test("each look's size and name rows say the look in their names", function()
+    local state = fixture()
+    local s = state.settings
+    local prefix = s.DDT_PANEL_TARGET_COMPACT_ICONSIZE and "DDT_PANEL_TARGET_" or "DDT_DOTS_"
+    local want = {COMPACT_ICONSIZE = "Compact icon size", COMPACT_NAMEWIDTH = "Compact name width",
+        COMPACT_TEXTSCALE = "Compact text size", COMPACT_NAMEPOSITION = "Compact name position",
+        BARS_BARWIDTH = "Bar width", BARS_LINEHEIGHT = "Bar line height", BARS_TEXTSCALE = "Bar text size",
+        BARS_NAMEPOSITION = "Bar name position"}
+    for key, name in pairs(want) do
+        assert(s[prefix .. key], prefix .. key .. " exists")
+        equal(s[prefix .. key].name, name, key)
+    end
+end)
+
+test("a Druid's Faerie Fire is a slot with no damage share", function()
+    local state = fixture({class = "DRUID", className = "Druid", book = {{770, "Faerie Fire"}}})
+    local druid = state.toolkit.ClassSpells("DRUID")
+    local slot
+    for _, entry in ipairs(druid and druid.dots or {}) do
+        if entry.key == "faerie" then
+            slot = entry
+        end
+    end
+    if not slot then
+        return -- an older Toolkit copy (CI) has no Faerie Fire slot
+    end
+    equal(slot.label, "Faerie Fire")
+    equal(slot.rider, nil, "tracked by default, not a side-effect DoT")
+    equal(druid.families.faerie, nil, "no damage, so no DIES share")
+    local ids = {}
+    for _, id in ipairs(slot.ids) do
+        ids[id] = true
+    end
+    assert(ids[770] and ids[9907] and ids[16857] and ids[17392], "both Faerie Fire spells' ranks")
 end)
 
 test("a class with no table gets nothing but its pages' note", function()
@@ -1043,7 +1095,11 @@ test("the saved settings are repaired: bad values give the defaults, good ones s
         announce = {fear = true}, scale = 7}, macrosOwned = {["! Fear"] = true, bad = "yes"}}})
     local db = state.ddt.db
     equal(db.dots.theme, "bars")
-    equal(db.dots.order[1], "siphon", "kept first, once")
+    local siphons = 0
+    for _, key in ipairs(db.dots.order) do
+        siphons = siphons + (key == "siphon" and 1 or 0)
+    end
+    equal(siphons, 1, "kept once")
     equal(#db.dots.order, 6, "every slot")
     equal(db.dots.sizes.bars.barWidth, 290, "the Tracker size percent sets it (100%)")
     equal(db.dots.sizes.bars.lineHeight, 13)
@@ -2159,6 +2215,54 @@ test("profile: a copy from another character applies live and keeps this charact
     equal(dots.lastCurse, "Curse of Agony")
 end)
 
+test("profile: Copy layout from another character's saved entry moves the panels on screen", function()
+    local state = fixture({class = "DRUID", className = "Druid", book = {{8921, "Moonfire"}}})
+    local ddt, ns = state.ddt, state.toolkitNS
+    if type(ns.profile.CopyLayoutFrom) ~= "function" then
+        return
+    end
+    local source = ddt.SanitizeDB({}, ddt.toolkit.ClassSpells("WARLOCK"))
+    source.dots.sections = {target = {point = "CENTER", relativePoint = "BOTTOMLEFT", x = 1469.7, y = 657},
+        focus = {point = "CENTER", relativePoint = "BOTTOMLEFT", x = 1465.7, y = 799},
+        list = {point = "CENTER", relativePoint = "BOTTOMLEFT", x = 1497.7, y = 1137}}
+    ns.db.profiles = ns.db.profiles or {}
+    ns.db.profiles["Locus Stormshadow"] = {class = "Warlock", seen = 1, parts = {DyresDebuffTracker = source}}
+    local ok, why = ns.profile:CopyLayoutFrom("Locus Stormshadow")
+    equal(ok, true, tostring(why))
+    equal(type(why) == "table" and #why or 0, 0, "no part asks for a reload")
+    equal(ddt.db.dots.sections.target and ddt.db.dots.sections.target.x, 1469.7, "saved")
+    local frame = ddt.dotTracker.sections.target
+    local point = frame.point or {}
+    equal(point[4], 1469.7, "the Target panel is placed there on screen")
+end)
+
+test("profile: Copy layout from moves the tracker panels and keeps the rest", function()
+    local state = fixture()
+    local ddt, ns = state.ddt, state.toolkitNS
+    if type(ns.profile.ApplyLayout) ~= "function" then
+        return -- an older Toolkit copy (CI) has no layout copy
+    end
+    local db = ddt.db
+    db.dots.colors = db.dots.colors or {}
+    db.dots.colors.corruption = "ff112233"
+    db.dots.theme = "bars"
+    local source = ddt.SanitizeDB({}, ddt.classData)
+    source.dots.sections = {target = {point = "CENTER", relativePoint = "BOTTOMLEFT", x = 1596, y = 538}}
+    source.dots.grow = {target = "up", focus = "down", list = "up"}
+    source.dots.trackerSize = 110
+    source.dots.panels.focus.trackerSize = 90
+    source.dots.colors = {corruption = "ffffffff"}
+    source.dots.theme = "compact"
+    local ok = ns.profile:ApplyLayout({DyresDebuffTracker = source})
+    equal(ok, true)
+    equal(db.dots.sections.target and db.dots.sections.target.x, 1596, "the panel's place")
+    equal(db.dots.grow.target, "up", "grow")
+    equal(db.dots.trackerSize, 110, "tracker size")
+    equal(db.dots.panels.focus.trackerSize, 90, "a panel's own size")
+    equal(db.dots.colors.corruption, "ff112233", "colors stay")
+    equal(db.dots.theme, "bars", "the look stays")
+end)
+
 test("profile: export and import round trip; a bad line or a failing part changes nothing", function()
     local state = fixture()
     local ddt, ns = state.ddt, state.toolkitNS
@@ -2221,6 +2325,97 @@ local function RemovePlate(state, unit)
     emit(state, "NAME_PLATE_UNIT_REMOVED", unit)
     state.plates[unit] = nil
 end
+
+test("hide nameplates: Hide all, Hide enemy, or Don't hide; the plate and your own plate stay", function()
+    local state = fixture()
+    local env, ddt = state.env, state.ddt
+    local setting = state.settings.DDT_DOTS_HIDE_PLATES
+    assert(setting, "the row")
+    equal(setting.default, "none", "Don't hide by default")
+    equal(ddt.db.dots.hidePlates, "none")
+    local function Plate(unit)
+        local plate = env.CreateFrame("Frame", nil, env.UIParent)
+        plate.UnitFrame = env.CreateFrame("Frame", nil, plate)
+        plate.namePlateUnitToken = unit
+        state.plates = state.plates or {}
+        state.plates[unit] = plate
+        return plate
+    end
+    local hostile = {nameplate1 = true, nameplate2 = true, nameplate3 = true}
+    env.UnitCanAttack = function(_, token) return hostile[token] == true end
+    local own, mob = Plate("player"), Plate("nameplate1")
+    env.C_NamePlate.GetNamePlateForUnit = function(token) return state.plates[token] end
+    env.C_NamePlate.GetNamePlates = function() return {own, mob} end
+    emit(state, "NAME_PLATE_UNIT_ADDED", "nameplate1")
+    equal(mob.UnitFrame.alpha, 1, "off: untouched")
+    setting.set("enemy")
+    equal(mob.UnitFrame.alpha, 0, "on: hidden at once")
+    equal(own.UnitFrame.alpha, 1, "your own plate stays")
+    equal(mob.alpha, 1, "the plate itself is not faded, so marks on it show")
+    -- A plate that comes on screen later, and one the game reset on a new target.
+    local late = Plate("nameplate2")
+    emit(state, "NAME_PLATE_UNIT_ADDED", "nameplate2")
+    equal(late.UnitFrame.alpha, 0, "a new plate is hidden")
+    env.C_NamePlate.GetNamePlates = function() return {own, mob, late} end
+    mob.UnitFrame.alpha = 1
+    emit(state, "PLAYER_TARGET_CHANGED")
+    equal(mob.UnitFrame.alpha, 0, "hidden again after a target change")
+    -- A forbidden plate is never touched.
+    local locked = Plate("nameplate3")
+    function locked:IsForbidden() return true end
+    emit(state, "NAME_PLATE_UNIT_ADDED", "nameplate3")
+    equal(locked.UnitFrame.alpha, 1, "forbidden: untouched")
+    -- Enemies only (Dyre: towns): a friendly plate stays, and follows a change.
+    local friend = Plate("nameplate4")
+    emit(state, "NAME_PLATE_UNIT_ADDED", "nameplate4")
+    equal(friend.UnitFrame.alpha, 1, "a friendly plate stays")
+    hostile.nameplate4 = true
+    emit(state, "UNIT_FLAGS", "nameplate4")
+    equal(friend.UnitFrame.alpha, 0, "turned hostile: hidden")
+    hostile.nameplate4 = nil
+    emit(state, "UNIT_FACTION", "nameplate4")
+    equal(friend.UnitFrame.alpha, 1, "friendly again: back")
+    -- A secret answer counts as not an enemy.
+    env.UnitCanAttack = function() return state.toolkit.Secret and state.toolkit.Secret() or nil end
+    local unknown = Plate("nameplate5")
+    emit(state, "NAME_PLATE_UNIT_ADDED", "nameplate5")
+    equal(unknown.UnitFrame.alpha, 1, "unknown: shown")
+    env.UnitCanAttack = function(_, token) return hostile[token] == true end
+    -- Hide all: the friendly plates go too, but never your own.
+    env.C_NamePlate.GetNamePlates = function()
+        local list = {}
+        for _, plate in pairs(state.plates) do list[#list + 1] = plate end
+        return list
+    end
+    setting.set("all")
+    equal(friend.UnitFrame.alpha, 0, "Hide all: friends too")
+    equal(unknown.UnitFrame.alpha, 0)
+    equal(own.UnitFrame.alpha, 1, "your own plate stays")
+    setting.set("enemy")
+    equal(friend.UnitFrame.alpha, 1, "back to Hide enemy: friends show")
+    equal(mob.UnitFrame.alpha, 0)
+    -- Off: every plate we hid comes back, and only those.
+    setting.set("none")
+    equal(mob.UnitFrame.alpha, 1)
+    equal(late.UnitFrame.alpha, 1)
+    equal(own.UnitFrame.alpha, 1)
+    -- The tracker off shows them too.
+    setting.set("enemy")
+    equal(mob.UnitFrame.alpha, 0)
+    state.settings.DDT_DOTS.set(false)
+    equal(mob.UnitFrame.alpha, 1, "tracker off: plates back")
+    -- Repaired and kept in the profile.
+    local db = {dots = {hidePlates = "yes"}}
+    ddt.SanitizeDB(db, ddt.classData)
+    equal(db.dots.hidePlates, "none")
+    db.dots.hidePlates = true
+    ddt.SanitizeDB(db, ddt.classData)
+    equal(db.dots.hidePlates, "all", "the draft's true is Hide all")
+    db.dots.hidePlates = false
+    ddt.SanitizeDB(db, ddt.classData)
+    equal(db.dots.hidePlates, "none")
+    equal(ddt.ProfileSettings({dots = {hidePlates = "enemy"}}).dots.hidePlates, "enemy")
+end)
 
 local function SlotBy(container, key)
     for _, slot in ipairs(container.slots) do
@@ -2680,8 +2875,8 @@ end)
 -- target's nameplate with no debuff, to tune Size and Height live.
 test("Demonic Brand preview: on the target's plate with no debuff, live, and it ends as it should", function()
     local state = Branded({engine = true, book = {{172, "Corruption"}}})
-    local arcs, press = state.ddt.brandArcs, state.buttons["Preview Demonic Brand: Preview"]
-    assert(press, "the Preview button")
+    local arcs, press = state.ddt.brandArcs, state.buttons["Show on your target: Show"]
+    assert(press, "the Show button")
     -- No target plate: a message, nothing shown.
     equal(press(), "no plate")
     contains(state.messages[#state.messages], "target a mob with its nameplate showing")
@@ -2691,7 +2886,9 @@ test("Demonic Brand preview: on the target's plate with no debuff, live, and it 
     state.plates.target = plate
     state.combat = true
     equal(press(), "started")
-    contains(state.messages[#state.messages], "Press Preview again, or change target")
+    contains(state.messages[#state.messages], "Press Show or type /ddt show brand to hide it; a new target or "
+        .. "its nameplate going away hides it too.")
+    assert(not state.messages[#state.messages]:lower():find("preview"), "no 'preview' in the chat line")
     local on, frame = arcs:Previewing()
     equal(on, true)
     equal(frame.shown, true)
@@ -2738,21 +2935,30 @@ test("Demonic Brand preview: on the target's plate with no debuff, live, and it 
     -- The slash command toggles it too.
     plate = AddPlate(state, "nameplate3")
     state.plates.target = plate
+    state.env.SlashCmdList.DYRESDEBUFFTRACKER("show brand")
+    equal(arcs:Previewing(), true, "/ddt show brand")
+    contains(state.messages[#state.messages], "/ddt show brand to hide it")
+    state.env.SlashCmdList.DYRESDEBUFFTRACKER("show")
+    equal(arcs:Previewing(), false, "/ddt show")
+    contains(state.messages[#state.messages], "The Demonic Brand pentagram is hidden.")
+    -- Dyre, 2026-12-08: "show", to match /dbr show; the old word still works.
     state.env.SlashCmdList.DYRESDEBUFFTRACKER("preview brand")
-    equal(arcs:Previewing(), true, "/ddt preview brand")
+    equal(arcs:Previewing(), true, "/ddt preview brand, the alias")
     state.env.SlashCmdList.DYRESDEBUFFTRACKER("preview")
-    equal(arcs:Previewing(), false, "/ddt preview")
+    equal(arcs:Previewing(), false, "/ddt preview, the alias")
     equal(state.auraReads, 0)
     -- Not a Warlock, or no Demonic Brand in the client: a message only.
     local era = fixture()
-    era.env.SlashCmdList.DYRESDEBUFFTRACKER("preview brand")
+    era.env.SlashCmdList.DYRESDEBUFFTRACKER("show brand")
     contains(era.messages[#era.messages], "this client has no Demonic Brand")
     local mage = Mage({spells = BRAND})
-    mage.env.SlashCmdList.DYRESDEBUFFTRACKER("preview brand")
-    contains(mage.messages[#mage.messages], "Warlocks only")
-    -- The help names it.
+    mage.env.SlashCmdList.DYRESDEBUFFTRACKER("show brand")
+    contains(mage.messages[#mage.messages], "The Demonic Brand pentagram is for Warlocks only.")
+    -- The help names "show", not the quiet "preview" alias.
     era.env.SlashCmdList.DYRESDEBUFFTRACKER("help")
-    contains(era.messages[#era.messages], "/ddt preview brand")
+    contains(era.messages[#era.messages], "/ddt show brand shows the Demonic Brand pentagram")
+    contains(era.messages[#era.messages], "/ddt show chill shows the Winter's Chill arc")
+    assert(not era.messages[#era.messages]:find("preview"), "the help does not list /ddt preview")
 end)
 
 -- Dyre, 2026-11-21: "set notches on the sliders default values". Every
@@ -2827,7 +3033,7 @@ test("Winter's Chill arc: Mages only, on by default, rows, repaired, both client
     equal(state.settings.DDT_CHILL_OFFSET.default, 36)
     equal(state.settings.DDT_CHILL_OFFSET.name, "Height above nameplate")
     assert(state.heading("Debuff Cues: Winter's Chill"), "its heading on the Debuff Cues page")
-    assert(state.buttons["Preview Winter's Chill: Preview"] and state.buttons["Reset Winter's Chill: Reset"])
+    assert(state.buttons["Show on your target: Show"] and state.buttons["Reset Winter's Chill: Reset"])
     equal(state.ddt.db.wintersChill.enabled, true, "on by default")
     equal(#state.messages, 0)
     -- After the frozen and chilled rows, before nothing of the Brand's (a Mage has none).
@@ -3078,9 +3284,9 @@ test("Winter's Chill arc: Size, Height, Reset live; the profile carries them; th
     equal(state.ddt.ProfileSettings(db).wintersChill.size, 50)
     equal(db.frost.size, 100, "the arcs keep their own settings")
     -- The preview: our own frame on the target's plate, 3 of 5 lit, no engine.
-    local press = state.buttons["Preview Winter's Chill: Preview"]
+    local press = state.buttons["Show on your target: Show"]
     equal(press(), "no plate")
-    contains(state.messages[#state.messages], "Winter's Chill preview: target a mob")
+    contains(state.messages[#state.messages], "To show the Winter's Chill arc, target a mob")
     local plate = AddPlate(state, "nameplate2")
     state.plates.target = plate
     state.combat = true
@@ -3095,18 +3301,25 @@ test("Winter's Chill arc: Size, Height, Reset live; the profile carries them; th
     equal(frame.scale, 1.5, "live")
     emit(state, "PLAYER_TARGET_CHANGED")
     equal(arcs:Previewing(), false, "a new target ends it")
-    -- The slash command: /ddt preview chill, and /ddt preview for a Mage.
-    state.env.SlashCmdList.DYRESDEBUFFTRACKER("preview chill")
+    -- The slash command: /ddt show chill, and /ddt show for a Mage; "preview" is a quiet alias.
+    state.env.SlashCmdList.DYRESDEBUFFTRACKER("show chill")
     equal(arcs:Previewing(), true)
-    state.env.SlashCmdList.DYRESDEBUFFTRACKER("preview")
+    contains(state.messages[#state.messages], "Press Show or type /ddt show chill to hide it")
+    assert(not state.messages[#state.messages]:lower():find("preview"), "no 'preview' in the chat line")
+    state.env.SlashCmdList.DYRESDEBUFFTRACKER("show")
     equal(arcs:Previewing(), false)
+    contains(state.messages[#state.messages], "The Winter's Chill arc is hidden.")
+    state.env.SlashCmdList.DYRESDEBUFFTRACKER("preview chill")
+    equal(arcs:Previewing(), true, "/ddt preview chill, the alias")
+    state.env.SlashCmdList.DYRESDEBUFFTRACKER("preview")
+    equal(arcs:Previewing(), false, "/ddt preview, the alias")
     equal(state.auraReads, 0)
     -- Not a Mage: a message only.
     local warlock = fixture()
-    warlock.env.SlashCmdList.DYRESDEBUFFTRACKER("preview chill")
-    contains(warlock.messages[#warlock.messages], "Mages only")
+    warlock.env.SlashCmdList.DYRESDEBUFFTRACKER("show chill")
+    contains(warlock.messages[#warlock.messages], "The Winter's Chill arc is for Mages only.")
     warlock.env.SlashCmdList.DYRESDEBUFFTRACKER("help")
-    contains(warlock.messages[#warlock.messages], "/ddt preview chill")
+    contains(warlock.messages[#warlock.messages], "/ddt show chill")
 end)
 
 test("Toolkit 2.9.1 or later is used; an unreadable version is let through", function()
@@ -3605,7 +3818,7 @@ test("Winter's Chill talent: known by any rank; not known: no arc, no chime, row
     equal(state.said("chill talent not known"), true)
     -- The preview still shows, so the arc can be placed before the talent.
     state.plates.target = state.plates.nameplate1
-    equal(state.buttons["Preview Winter's Chill: Preview"](), "started")
+    equal(state.buttons["Show on your target: Show"](), "started")
     -- Classic Era: no combat log chime either.
     local era = Mage({talents = {}, before = function(st) Sounds(st) end})
     equal(ChimeOn(era), false, "no talent: no combat log chime")
@@ -4147,7 +4360,7 @@ test("debuff cues section: the Warlock's Demonic Brand, the Mage's arcs and Wint
         equal(row.initializer.modify(), false, variable)
         contains(row.tooltip(), " Greyed out: you have not learned Winter's Chill yet.")
     end
-    equal(mage.buttonRows["Preview Winter's Chill: Preview"].modify(), false, "the Preview row too")
+    equal(mage.buttonRows["Show on your target: Show"].modify(), false, "the Show row too")
     equal(mage.buttonRows["Reset Winter's Chill: Reset"].modify(), false)
     equal(mage.settings[mp .. "DDT_FROST"].initializer.modify == nil
         or mage.settings[mp .. "DDT_FROST"].initializer.modify() == true, true, "the frost arcs need no talent")
@@ -4187,7 +4400,7 @@ test("greyed button rows grey their label too (Dyre's Toolkit GreyButtonLabel), 
         end
     end
     local warlock = Branded({before = Spy})
-    for _, label in ipairs({"Preview Demonic Brand: Preview", "Reset Demonic Brand: Reset",
+    for _, label in ipairs({"Show on your target: Show", "Reset Demonic Brand: Reset",
             "Each DoT: Reset order and colors"}) do
         assert(warlock.buttonRows[label], label)
         equal(warlock.greyLabels[warlock.buttonRows[label]], true, label)
@@ -4195,7 +4408,7 @@ test("greyed button rows grey their label too (Dyre's Toolkit GreyButtonLabel), 
     local reset = warlock.buttonRows["Target panel: Reset Target panel"] or warlock.buttonRows["Tracker size: Reset size"]
     equal(warlock.greyLabels[reset], true, "the tracker's Reset")
     local mage = Mage({before = function(st) Spy(st); Sounds(st) end})
-    for _, label in ipairs({"Preview Winter's Chill: Preview", "Test the stack chime: Test",
+    for _, label in ipairs({"Show on your target: Show", "Test the stack chime: Test",
             "Reset Winter's Chill: Reset"}) do
         equal(mage.greyLabels[mage.buttonRows[label]], true, label)
     end

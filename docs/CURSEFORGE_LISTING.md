@@ -52,9 +52,10 @@ remove them from the project's gallery.
 | --- | --- | --- |
 | artwork/screenshots/dots-and-dies.png | DoTs and DIES | Your DoTs show on the mob's nameplate, your target frame, and the tracker. DIES shows up when your DoTs will finish the mob, so you can stop casting and move on. |
 | artwork/screenshots/nameplate-dots.png | Nameplate dots | Colored dots over a nameplate show which of your DoTs are on that mob. A grey dot is one it still needs. |
-| artwork/screenshots/fear-timers.png | Fear timers | Every mob you Fear gets a bar with its time left, your focus first, so you know when to Fear it again. |
+| artwork/screenshots/forever-warlock-tracker-looks.png | Bars and Compact | Pick the look you like. Bars gives each DoT a bar with the time left, and Compact puts each mob on one short row with an icon for each DoT. Both show DIES when your DoTs will finish the mob. |
 | artwork/screenshots/forever-warlock-tracker-bars.png | DoT bars | Each mob's name sits on its health bar, with a bar per DoT under it and the time left on the right. DIES shows on the tracker and your target frame when your DoTs will finish the mob. |
 | artwork/screenshots/forever-warlock-tracker-compact.png | Compact look | The Compact look puts each mob on one short row: its health bar, then an icon for each DoT with the time left. DIES shows beside the row when your DoTs will finish the mob. |
+| artwork/screenshots/forever-warlock-demonic-brand.png | Demonic Brand | On WoW: Forever, a red pentagram shows over the mob your Brand is on, next to your nameplate dots and the striped damage-to-come block. Cast Searing Pain again when it goes away. |
 
 ## Description
 
@@ -104,13 +105,13 @@ For crowd control, you get a timer bar for each mob you Fear, Banish, Polymorph,
 - **Frozen and chilled** for Mages: an arc of ice crystals above a mob while it's Frozen, so you know your Shatter talent works on it. A thin frost arc shows while your chill is on it, so your Frostbite and Fingers of Frost can proc.
 - **Winter's Chill** for Mages: an ice arc with five segments that fills one segment per stack. A chime plays as each stack goes on, with Dyre's Sounds installed.
 - **Demonic Brand** for Warlocks on WoW: Forever: a red pentagram while your Brand is on the mob. Cast Searing Pain again when it goes away.
-- The settings list every cue for your class. A cue that needs a talent you haven't learned is greyed out until you learn it, and the Preview button lets you place it before then.
+- The settings list every cue for your class. A cue that needs a talent you haven't learned is greyed out until you learn it, and the Show button lets you place it before then.
 
 ### Classes
 - **Warlock**: your curse, your Bane, Corruption, Immolate, and Siphon Life. Fear, Banish, Enslave Demon, and Howl of Terror.
 - **Mage**: the DoT parts of Fireball, Pyroblast, and Frostfire Bolt, in damage to come and DIES, and in the tracker with Side-effect DoTs on. Polymorph.
 - **Hunter**: Serpent Sting and Immolation Trap. Scare Beast, Wyvern Sting, and Freezing Trap.
-- **Druid**: Moonfire, Insect Swarm, Entangling Roots, Rake, Rip, Pounce, and Lacerate. Hibernate and Entangling Roots.
+- **Druid**: Moonfire, Insect Swarm, Entangling Roots, Rake, Rip, Pounce, Lacerate, and Faerie Fire. Hibernate and Entangling Roots.
 - **Priest**: Shadow Word: Pain, Devouring Plague, and Holy Fire. Shackle Undead and Psychic Scream.
 - **Rogue**: Rupture and Garrote. Sap and Blind.
 - **Shaman**: Flame Shock.
