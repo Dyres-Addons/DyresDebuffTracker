@@ -98,6 +98,12 @@ over, your bar's settings are copied here once.
   **"! Sap"**, and **"! Repentance"**. Each casts on the mob under your
   mouse, else your target. A marker spell's macro puts the raid marker you
   pick on the mob (through `/tm`).
+- **Sticky focus**, one switch per macro. On, the macro makes the mob your
+  focus and keeps casting on it until it dies; Shift-click or right-click
+  moves it to a new mob. Off, every press makes the mob under your mouse,
+  else your target, your new focus, and Shift-click or right-click casts on
+  your focus again. On by default, except for Fear, which often hits
+  several mobs. It needs Dyre's Toolkit 2.27.0 or later.
 - **Tell your group**: a party or raid message as you cast, per spell, off
   by default. "Say" is an option.
 - The bar's **Bar size**, **Bar width**, **Bar height**, **Text size**, and

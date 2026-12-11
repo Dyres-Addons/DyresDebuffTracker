@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.0
+### Features
+
+- Each crowd-control macro now has a **sticky focus** switch in the Crowd Control section. On, the macro keeps casting on the same mob until it dies, and Shift-click moves it to a new one. Off, every press casts on your target and makes it your new focus, and Shift-click or right-click casts on your focus again. Polymorph, Banish, and the rest start on. Fear starts off, since it often hits several mobs.
+
+- Fear's Shift-click now re-fears your focus, the last mob you feared. Before, it feared your target without moving your focus. A plain press still fears your target. This needs Dyre's Toolkit 2.27.0 or later. Thanks to 100bucksyo on CurseForge for the question that started it!
+
 ## 1.11.0
 ### Features
 

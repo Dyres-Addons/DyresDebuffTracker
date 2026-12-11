@@ -98,6 +98,7 @@ For crowd control, you get a timer bar for each mob you Fear, Banish, Polymorph,
 - You can also show a timer under each controlled mob's nameplate.
 - **Control macros** for each control spell you know: "! Fear", "! Banish", "! Seduction", "! Polymorph", "! Hibernate", "! Shackle", "! Sap", and "! Repentance".
 - Each macro casts on the mob under your mouse, else on your target. It can also put the raid marker you pick on the mob, so your group knows to leave it alone.
+- **Sticky focus**, per macro: keep casting on the same mob until it dies (Shift-click picks a new one), or move to your target on every press (Shift-click goes back to the last one). Fear starts off, since it often hits several mobs. The others start on.
 - **Group messages** tell your party or raid the mob's name as you cast. Each spell has its own switch, and Say is an option.
 - One switch turns off all crowd control: the bar, the messages, and the macros.
 

@@ -420,6 +420,18 @@ function DDT.TrackedSlots(slots, riders)
     return kept
 end
 
+-- A control macro's key for its Sticky focus switch, as Dyre's Toolkit
+-- 2.27.0's MacroKey: its spell's control key, else its own (Seduction).
+function DDT.MacroKey(def)
+    return type(def) == "table" and (def.known or def.key) or nil
+end
+
+-- True when Dyre's Toolkit builds both focus forms (2.27.0), so the Sticky
+-- focus rows can change the macros; with an older one they are greyed.
+function DDT.StickyFocusWorks()
+    return (tonumber(DDT.toolkit and DDT.toolkit.STICKY_FOCUS_VERSION) or 0) >= 1
+end
+
 -- The saved settings, repaired; classData is your class's ClassData table
 -- (nil: no table for your class, and only the generic keys are kept).
 function DDT.SanitizeDB(db, classData)
@@ -537,6 +549,18 @@ function DDT.SanitizeDB(db, classData)
         -- Off by default: a class Tools AddOn's own messages come first.
         cleanControl.announce[spell.key] = Bool(announce[spell.key], false)
         cleanControl.texts[spell.key] = GroupTextOrDefault(texts[spell.key], DDT.DefaultAnnounceText(spell))
+    end
+    -- Sticky focus, per macro (Dyre, 2026-12-11: "Sticky CC focus"): true
+    -- keeps a live focus, false moves it to your target on each press. Each
+    -- spell's default is its old form: Fear moves it (it hits several mobs),
+    -- Polymorph and the rest keep it.
+    local sticky = type(control.sticky) == "table" and control.sticky or {}
+    cleanControl.sticky = {}
+    for _, def in ipairs(type(classData.macros) == "table" and classData.macros or {}) do
+        local key = DDT.MacroKey(def)
+        if key then
+            cleanControl.sticky[key] = Bool(sticky[key], not def.shift)
+        end
     end
     db.control = cleanControl
     -- The Mage's frozen and chilled arcs (Frost.lua); kept for every class, used by Mages.

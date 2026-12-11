@@ -126,6 +126,13 @@ character knows, at its best rank; none for a spell it does not know.
 - Character macros (`CreateMacro(..., true)`), leaving the last character
   slots free as WTF's Stones macros do, and a setting to turn macro upkeep
   off (off deletes ours).
+- Sticky focus (Dyre, 2026-12-11: "Sticky CC focus", per spell):
+  `db.control.sticky[key]` for each macro def with a key (`MacroKey`),
+  default `not def.shift` (Fear off, the rest on). One switch per macro
+  under "Keep the control macros", `DDT_CONTROL_STICKY_<KEY>`, label
+  "<Spell> sticky focus", greyed with the macros off or a Toolkit older
+  than 2.27.0 (`StickyFocusWorks`). The Toolkit's engine reads the table
+  and rewrites the macros out of combat on Refresh.
 - Migration from WTF and MTF, with no duplicates: adopt their macros by
   exact name ("! Fear", "! Banish", "! Seduction", "! Polymorph") and
   rewrite them in place, never a second copy; say once in chat that the

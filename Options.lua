@@ -1159,6 +1159,24 @@ local function ControlSection(category, layout, ctx)
                 Changed), "control"), macros, MacrosOn)
         end
     end
+    -- Sticky focus, one switch per macro (Dyre, 2026-12-11), greyed with the
+    -- macros off or a Dyre's Toolkit older than 2.27.0.
+    local function Sticky() return DDT.db.control.sticky end
+    local function StickyOn() return MacrosOn() and DDT.StickyFocusWorks() end
+    local labels = {}
+    for _, spell in ipairs(spells) do
+        labels[spell.key] = spell.label
+    end
+    for _, def in ipairs(DDT.classData.macros or {}) do
+        local key = DDT.MacroKey(def)
+        local label = key and (labels[key] or def.label)
+        if label then
+            Nest(OnlyWhenOurs(Flag(category, "DDT_CONTROL_STICKY_" .. key:upper(), label .. " sticky focus", Sticky,
+                key, not def.shift, "When on, the " .. label .. " macro keeps casting on the same mob until it dies; "
+                    .. "when off, each press casts on your target and makes it the new focus.", Changed),
+                "control"), macros, StickyOn)
+        end
+    end
     Heading(layout, "Tell your group")
     local function Announce() return DDT.db.control.announce end
     for _, spell in ipairs(spells) do

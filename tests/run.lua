@@ -4124,6 +4124,42 @@ local function Active(setting)
     return initializer.modify == nil or initializer.modify() == true
 end
 
+-- Sticky focus (Dyre, 2026-12-11: "Sticky CC focus", per spell; "focus by
+-- default makes more sense" for Polymorph, while Fear hits several mobs).
+test("sticky focus: a switch per macro, Fear off and the rest on, rewriting the macro and greyed with the macros", function()
+    local state = fixture()
+    local s, db, ddt = state.settings, state.ddt.db, state.ddt
+    equal(db.control.sticky.fear, false, "Fear moves its focus")
+    equal(db.control.sticky.banish, true, "Banish keeps it")
+    equal(s.DDT_CONTROL_STICKY_FEAR.get(), false)
+    equal(s.DDT_CONTROL_STICKY_BANISH.get(), true)
+    if not ddt.StickyFocusWorks() then
+        -- The tests/toolkit copy predates 2.27.0; ../DyresToolkit has it.
+        assert(TOOLKIT == "tests/toolkit/", "STICKY_FOCUS_VERSION must be in ../DyresToolkit")
+        equal(Active(s.DDT_CONTROL_STICKY_FEAR), false, "an older Toolkit: greyed")
+        return
+    end
+    equal(db.control.sticky.seduction, true, "Seduction keeps it")
+    equal(s.DDT_CONTROL_STICKY_SEDUCTION.get(), true)
+    ddt.toolkit.NoteFocusWorks()
+    local function Body(name)
+        for _, macro in ipairs(state.macros) do
+            if macro.name == name then return macro.body end
+        end
+    end
+    s.DDT_CONTROL_STICKY_FEAR.set(true)
+    equal(db.control.sticky.fear, true)
+    equal(Body("! Fear"), ddt.toolkit.FocusCastMacro({spell = 5782, sticky = true}), "a sticky Fear")
+    s.DDT_CONTROL_STICKY_BANISH.set(false)
+    equal(Body("! Banish"), ddt.toolkit.FocusCastMacro({spell = 710, marker = 5, sticky = false}))
+    equal(Active(s.DDT_CONTROL_STICKY_FEAR), true)
+    db.control.macros = false
+    equal(Active(s.DDT_CONTROL_STICKY_FEAR), false, "the switch is the macro's")
+    local clean = ddt.SanitizeDB({control = {sticky = {fear = "yes", banish = false}}}, ddt.classData)
+    equal(clean.control.sticky.fear, false, "a bad value: the default")
+    equal(clean.control.sticky.banish, false, "a saved choice stays")
+end)
+
 test("greyed by the whole chain: a row is off while any switch above it is off, on our page", function()
     local state = fixture({before = SectionToolkit})
     local s, db = state.settings, state.ddt.db
