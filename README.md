@@ -41,6 +41,9 @@ Compatibility).
   the Target and Focus panels; 0 removes it.
 - Optional dots on nameplates: one per DoT, colored while it is up, with
   their height and opacity, and a switch for each DoT's dot.
+- **Show nameplates farther away** (off by default, on the Debuff Tracker
+  page): nameplates out to 80 yards, so the DoT dots show on mobs farther
+  away. It's Dyre's Toolkit's switch (2.28.0 or later), shown here too.
 - **Hide nameplates**: Hide all, Hide enemy, or Don't hide (the default).
   The chosen nameplates turn invisible but keep working, so the DoT dots,
   timers, and arcs on them still show. Your own nameplate stays. Nothing is saved outside this AddOn, so the

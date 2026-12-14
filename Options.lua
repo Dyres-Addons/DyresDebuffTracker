@@ -1289,6 +1289,14 @@ function DDT.InitializeOptions()
     else
         Heading(layout, {"DoTs, crowd control, and debuff cues for your class.", "Each has its own page below."})
     end
+    -- "Show nameplates farther away" (Dyre, 2026-12-13: "The one owner is the
+    -- Toolkit, but users can set it in either addon"): the toolkit's checkbox
+    -- (Toolkit 2.28.0); an older toolkit has none, and DDT adds nothing.
+    if type(DDT.toolkit.AddNameplateRangeSetting) == "function" then
+        DDT.toolkit.AddNameplateRangeSetting(category, layout, {addon = "DyresDebuffTracker",
+            tooltip = "Shows nameplates out to 80 yards instead of the game's usual 41 or 45, so the nameplate "
+                .. "DoT dots show on mobs farther away."})
+    end
     DDT.dotsCategory = Page(category, "tracker")
     if DDT.classData and #(DDT.classData.dots or {}) > 0 then
         Page(category, "dots")

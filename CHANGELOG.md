@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.0
+### Features
+
+- New **Show nameplates farther away** switch on the Debuff Tracker page. Turn it on and nameplates show out to 80 yards instead of 41 or 45, so your DoT dots show on mobs farther away. It's the same switch as on Dyre's Toolkit's page, so you only set it once. This needs Dyre's Toolkit 2.28.0 or later.
+
 ## 1.12.0
 ### Features
 

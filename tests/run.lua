@@ -468,6 +468,26 @@ test("no runtime file calls AddShownPredicate (greyed, never hidden)", function(
     end
 end)
 
+-- Dyre, 2026-12-13: "The one owner is the Toolkit, but users can set it in either addon".
+test("settings: the toolkit's \"Show nameplates farther away\" on our top page, when the toolkit has it", function()
+    local cvars = {nameplateMaxDistance = "41"}
+    local state = fixture()
+    state.env.C_CVar = {GetCVar = function(name) return cvars[name] end,
+        SetCVar = function(name, value) cvars[name] = value end}
+    local setting = state.settings.DYRE_FAR_PLATES_DyresDebuffTracker
+    if type(state.toolkit.AddNameplateRangeSetting) ~= "function" then
+        equal(setting, nil, "an older toolkit: no row")
+        return
+    end
+    equal(setting.name, "Show nameplates farther away")
+    equal(setting.category, "Debuff Tracker")
+    setting.set(true)
+    equal(state.toolkit.FarNameplates(), true, "the toolkit's one choice")
+    equal(cvars.nameplateMaxDistance, "80")
+    setting.set(false)
+    equal(cvars.nameplateMaxDistance, "41")
+end)
+
 test("settings pages, one per section, named as the sections; the tracker and crowd control each with a switch", function()
     local state = fixture()
     equal(table.concat(state.pages, "|"), "Dyre's AddOns > Debuff Tracker|Debuff Tracker > DoT Tracker|"
@@ -3983,7 +4003,10 @@ end)
 test("settings sections: a host page's variables are prefixed, ours unchanged, none registered twice", function()
     local state = fixture({before = SectionToolkit})
     local own = {}
-    for variable in pairs(state.settings) do own[#own + 1] = variable end
+    -- The toolkit's plate distance row is on our top page, not in a section.
+    for variable in pairs(state.settings) do
+        if variable ~= "DYRE_FAR_PLATES_DyresDebuffTracker" then own[#own + 1] = variable end
+    end
     local prefix = "DYRE_WARLOCKTOOLSFOREVER__"
     for _, key in ipairs({"tracker", "dots", "control"}) do
         equal(Host(state, key, "WarlockToolsForever"), "rows", key)
