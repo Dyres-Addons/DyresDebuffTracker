@@ -1035,13 +1035,36 @@ local function DotsSection(category, layout, ctx)
         end
         local function Colors() return DDT.db.dots.colors end
         local function OnPlates() return DDT.db.dots.onPlates end
+        -- A switch per DoT (a player, 2026-12-14; Dyre: "a check-box to
+        -- disable/enable tracking for each dot the caster knows"), with a
+        -- Toolkit that has it (TRACKER_TRACK). Greyed until you know the
+        -- spell, and for a side-effect DoT while Side-effect DoTs is off.
+        -- The DoT's color and nameplate rows grey with it.
+        local function Track() return DDT.db.dots.track end
+        local trackable = DDT.toolkit and type(DDT.toolkit.TRACKER_TRACK) == "number"
         for _, slot in ipairs(slots) do
-            Nest(OnlyWhenOurs(Swatch(category, "DDT_DOTS_COLOR_" .. slot.key:upper(), slot.label .. " color",
-                Colors, slot.key, DDT.SanitizeColor(slot.color, "ffffffff"), "The color of " .. slot.label
-                    .. " on the tracker's bars and nameplate dots.", DDT.RefreshDotColors), "tracker"), master, On)
-            Nest(OnlyWhenOurs(Flag(category, "DDT_DOTS_ONPLATE_" .. slot.key:upper(), slot.label
-                .. " dot on nameplates", OnPlates, slot.key, slot.dot ~= false, "Shows a " .. slot.label
-                    .. " dot above nameplates.", Changed), "tracker"), plates, PlatesOn)
+            local key, also = slot.key, nil
+            if trackable then
+                local function Allowed() return not slot.rider or DDT.db.dots.riders == true end
+                local function Known() return DDT.dotTracker ~= nil and DDT.dotTracker:KnowsSlot(key) end
+                Nest(OnlyWhenOurs(Flag(category, "DDT_DOTS_TRACK_" .. key:upper(), "Track " .. slot.label, Track, key,
+                    true, function()
+                        return "Shows " .. slot.label .. " on the DoT tracker and on nameplates."
+                            .. (not Allowed() and " Greyed out: Side-effect DoTs is off."
+                                or not Known() and " Greyed out until you learn it." or "")
+                    end, Rebuilt), "tracker"), master, function() return On() and Allowed() and Known() end,
+                    slot.rider and {"DDT_DOTS_RIDERS"} or nil)
+                also = {"DDT_DOTS_TRACK_" .. key:upper()}
+            end
+            local function Tracked() return not trackable or Track()[key] ~= false end
+            Nest(OnlyWhenOurs(Swatch(category, "DDT_DOTS_COLOR_" .. key:upper(), slot.label .. " color",
+                Colors, key, DDT.SanitizeColor(slot.color, "ffffffff"), "The color of " .. slot.label
+                    .. " on the tracker's bars and nameplate dots.", DDT.RefreshDotColors), "tracker"), master,
+                function() return On() and Tracked() end, also)
+            Nest(OnlyWhenOurs(Flag(category, "DDT_DOTS_ONPLATE_" .. key:upper(), slot.label
+                .. " dot on nameplates", OnPlates, key, slot.dot ~= false, "Shows a " .. slot.label
+                    .. " dot above nameplates.", Changed), "tracker"), plates,
+                function() return PlatesOn() and Tracked() end, also)
         end
         Greyed(Button(layout, "Each DoT", "Reset order and colors", function()
             local dots = DDT.db.dots

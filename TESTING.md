@@ -372,6 +372,10 @@ WTF draws all three, MTF draws "control" (its Polymorph page).
 - [ ] With the WTF that still claims (1.10.x): DDT's pages say WTF has
       them; with WTF disabled or the next WTF (no claims): DDT shows
       everything, also after a /reload in either AddOn order.
+- [ ] Track checkboxes (DoTs page, also on WTF's): untick Corruption; its
+      bar and nameplate dot go, and casting it on a new mob lists no mob.
+      Untick Bane and cast one: it does not show in the Curse slot. Untick
+      Curse: the "! Curse" macro stays. Tick them again: all back.
 - [ ] Each new row on the DoTs page applies: a DoT color (bars and
       nameplate dots), a place swap, each size slider and the name position
       (only the chosen look's rows show), Reset size, each panel's color (at

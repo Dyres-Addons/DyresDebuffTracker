@@ -265,6 +265,16 @@ character knows, at its best rank; none for a spell it does not know.
   every slot. With a Toolkit without riders nothing is marked and every class
   tracks as before (a test strips the marks); `DDT.TOOLKIT_VERSION` stays
   2.9.1.
+- A switch per DoT (a player, 2026-12-14; Dyre: "a check-box to
+  disable/enable tracking for each dot the caster knows"): `dots.track`
+  ({[slot key] = bool}, default true, in SanitizeDB and the profile), rows
+  `DDT_DOTS_TRACK_<KEY>` ("Track Corruption") under "Each DoT", only with the
+  Toolkit's `TRACKER_TRACK`. DDT never shortens the slot list for it (Banes
+  would show in the Curse slot, and "! Curse" would be deleted): the Toolkit
+  reads the store. Greyed until the spell is known, and for a rider while
+  Side-effect DoTs is off; the DoT's color and nameplate rows grey with it.
+  `nothingTracked` is not set when every DoT is off, so the rows stay usable.
+  Damage to come still counts every DoT.
 - Hide empty DoT slots (treadpool, a player, 2026-11-17: "Would be
   cleaner if it only showed the DoTs that are actively ticking"; Dyre:
   "Yes, build it"): `db.dots.hideEmpty`, boolean, default false, repaired
@@ -485,7 +495,7 @@ character knows, at its best rank; none for a spell it does not know.
   - In the profile: `dots` (enabled, theme, sizes, trackerSize, grow, show,
     hideEmpty, frame, outlineWidth, panels, order, colors, panelColors, curseMode,
     curseMarker, health, healthText, position and sections (the panels'
-    places), panelOpacity, onPlates, plateDots and its offset and opacity),
+    places), panelOpacity, onPlates, track, plateDots and its offset and opacity),
     `predict` (every setting, with the DIES places and offsets), and
     `control` (enabled, plateTimers, macros, say, position, scale, markers,
     announce, texts, width, barHeight, textScale, opacity), `frost` (the Mage's arcs: enabled, offset, size),

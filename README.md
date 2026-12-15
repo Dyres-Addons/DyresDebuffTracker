@@ -52,6 +52,10 @@ Compatibility).
   Bars' bar width, line height, and text size; and the name's place.
   **Reset size** puts the look back.
 - **Panels**: each panel's color (its outline and health fill) and opacity.
+- **Track**, a checkbox for each DoT: off leaves that DoT out of the tracker
+  and off the nameplates. A DoT you have not learned is greyed out. Damage to
+  come and DIES still count every DoT. This needs Dyre's Toolkit 2.29.0
+  or later.
 - **Each DoT**: its place in the row (pick another DoT and the two swap),
   its color on the bars and on nameplate dots. **Reset order and colors**.
 - **Curse slot** (Warlock): Last used, or the **Smart curse** (a plain

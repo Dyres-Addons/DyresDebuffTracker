@@ -797,6 +797,79 @@ test("side-effect DoTs apply live: on shows the tracker at once, off takes it aw
     assert(fight.ddt.dotTracker, "made after combat")
 end)
 
+-- A switch per DoT (a player, 2026-12-14; Toolkit TRACKER_TRACK). A Toolkit
+-- without it (the CI copy) gets no rows.
+test("each DoT has a Track switch: live, greyed until learned, and the macro stays", function()
+    local without = fixture({before = function(state) state.toolkit.TRACKER_TRACK = nil end})
+    equal(without.settings.DDT_DOTS_TRACK_CORRUPTION, nil, "an older Toolkit: no row")
+    equal(RowActive(without.settings.DDT_DOTS_COLOR_CORRUPTION), true)
+    local state = fixture({spells = {[702] = "Curse of Weakness", [1490] = "Curse of the Elements"},
+        book = {{172, "Corruption"}, {348, "Immolate"}, {702, "Curse of Weakness"},
+        {1490, "Curse of the Elements"}}})
+    local ddt, s = state.ddt, state.settings
+    if not state.toolkit.TRACKER_TRACK then
+        return
+    end
+    for _, slot in ipairs(ddt.classData.dots) do
+        local row = assert(s["DDT_DOTS_TRACK_" .. slot.key:upper()], slot.key)
+        equal(row.default, true)
+        equal(row.get(), true, "on for an older save")
+    end
+    local function Shown()
+        local keys = {}
+        for _, index in ipairs(ddt.dotTracker.shown) do keys[#keys + 1] = ddt.classData.dots[index].key end
+        return table.concat(keys, ",")
+    end
+    equal(Shown(), "curse,corruption,immolate")
+    s.DDT_DOTS_TRACK_CORRUPTION.set(false)
+    equal(Shown(), "curse,immolate", "at once")
+    equal(RowActive(s.DDT_DOTS_TRACK_CORRUPTION), true, "the way back")
+    equal(RowActive(s.DDT_DOTS_COLOR_CORRUPTION), false, "its color greys")
+    equal(RowActive(s.DDT_DOTS_COLOR_IMMOLATE), true)
+    -- The smart curse's macro has its own switch.
+    local function HasCurse()
+        for _, macro in pairs(state.macros) do
+            if macro.name == "! Curse" then return true end
+        end
+        return false
+    end
+    equal(HasCurse(), true)
+    s.DDT_DOTS_TRACK_CURSE.set(false)
+    equal(HasCurse(), true, "\"! Curse\" stays")
+    -- A spell not learned yet: listed, greyed, and it says why.
+    equal(RowActive(s.DDT_DOTS_TRACK_SIPHON), false)
+    contains(s.DDT_DOTS_TRACK_SIPHON.tooltip(), "until you learn it")
+    equal(s.DDT_DOTS_TRACK_IMMOLATE.tooltip(), "Shows Immolate on the DoT tracker and on nameplates.")
+    -- Every known DoT off: the switches still work.
+    s.DDT_DOTS_TRACK_IMMOLATE.set(false)
+    equal(Shown(), "")
+    equal(RowActive(s.DDT_DOTS_TRACK_IMMOLATE), true)
+    s.DDT_DOTS_TRACK_IMMOLATE.set(true)
+    equal(Shown(), "immolate")
+    -- The profile carries it, repaired.
+    local track = ddt.ProfileSettings({dots = {track = {corruption = false, bane = "x", junk = false}}}).dots.track
+    equal(track.corruption, false)
+    equal(track.bane, true)
+    equal(track.junk, nil)
+end)
+
+test("a side-effect DoT's Track switch waits for Side-effect DoTs, then picks one by one", function()
+    local state = fixture({class = "MAGE", className = "Mage", before = LiveSlots,
+        book = {{118, "Polymorph"}, {133, "Fireball"}, {11366, "Pyroblast"}}})
+    local ddt, s = state.ddt, state.settings
+    if not state.toolkit.TRACKER_TRACK or not HasRiderData(state) then
+        return
+    end
+    equal(RowActive(s.DDT_DOTS_TRACK_FIREBALL), false)
+    contains(s.DDT_DOTS_TRACK_FIREBALL.tooltip(), "Side-effect DoTs is off")
+    contains(table.concat(s.DDT_DOTS_TRACK_FIREBALL.initializer.watch or {}, ","), "DDT_DOTS_RIDERS")
+    s.DDT_DOTS_RIDERS.set(true)
+    equal(RowActive(s.DDT_DOTS_TRACK_FIREBALL), true)
+    s.DDT_DOTS_TRACK_FIREBALL.set(false)
+    equal(#ddt.dotTracker.shown, 1, "Pyroblast alone")
+    equal(RowActive(s.DDT_DOTS_TRACK_FROSTFIRE), false, "not learned")
+end)
+
 test("DoT Tracker page: Damage to come comes before the sizes and panels, for every class", function()
     local book = {{589, "Shadow Word: Pain"}, {14914, "Holy Fire"}}
     for _, options in ipairs({{}, {class = "MAGE", className = "Mage", book = MAGE_BOOK},
@@ -4320,7 +4393,8 @@ test("live greying: every greyed row watches every switch in its chain, on our p
     local s = state.settings
     equal(Watched(s.DDT_DOTS_CURSE_MARKER), "DDT_DOTS,DDT_DOTS_CURSE_MODE", "a grandchild")
     equal(Watched(s.DDT_DOTS_PLATES_OFFSET), "DDT_DOTS,DDT_DOTS_PLATES")
-    equal(Watched(s.DDT_DOTS_ONPLATE_CORRUPTION), "DDT_DOTS,DDT_DOTS_PLATES")
+    equal(Watched(s.DDT_DOTS_ONPLATE_CORRUPTION), "DDT_DOTS,DDT_DOTS_PLATES"
+        .. (s.DDT_DOTS_TRACK_CORRUPTION and ",DDT_DOTS_TRACK_CORRUPTION" or ""), "and the DoT's own switch")
     local health = s.DDT_PANEL_TARGET_HEALTH and "DDT_PANEL_TARGET_HEALTH" or "DDT_DOTS_HEALTH"
     equal(Watched(s[health .. "_TEXT"]), "DDT_DOTS," .. health)
     equal(Watched(s.DDT_DOTS_THEME), "DDT_DOTS")

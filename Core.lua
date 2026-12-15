@@ -471,6 +471,9 @@ function DDT.SanitizeDB(db, classData)
         -- in DDT ... This includes DoT Colors, tracker panels, etc."): each
         -- slot's and panel's color, and the Warlock's smart curse.
         colors = {}, panelColors = {},
+        -- A switch per DoT (a player, 2026-12-14; Toolkit TRACKER_TRACK):
+        -- only false turns one off.
+        track = {},
         curseMode = Choice(dots.curseMode, DDT.CURSE_MODES, "last"),
         curseMarker = dots.curseMarker ~= false,
         -- "! Curse" has its own switch (Dyre, 2026-11-27: "Keep ! Curse
@@ -503,7 +506,9 @@ function DDT.SanitizeDB(db, classData)
         clean.panelOpacity[key] = Whole(panelOpacity[key], 10, 100, 100)
     end
     local colors = type(dots.colors) == "table" and dots.colors or {}
+    local track = type(dots.track) == "table" and dots.track or {}
     for _, slot in ipairs(slots) do
+        clean.track[slot.key] = track[slot.key] ~= false
         clean.colors[slot.key] = DDT.SanitizeColor(colors[slot.key], DDT.SanitizeColor(slot.color, "ffffffff"))
         clean.onPlates[slot.key] = Bool(onPlates[slot.key], slot.dot ~= false)
         if slot.lastUsed and type(dots[slot.lastUsed]) == "string" then

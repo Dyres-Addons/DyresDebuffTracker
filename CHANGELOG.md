@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.0
+### Features
+
+- You can now pick which DoTs to track, one by one. Each of your DoTs has a **Track** checkbox on the DoTs page, and you'll find the same ones in Warlock Tools Forever. Untick one and it's gone from the tracker and from nameplates right away. Damage to come and DIES still count it, and your "! Curse" macro stays. DoTs you haven't learned yet are greyed out. This needs Dyre's Toolkit 2.29.0 or later. Thanks to the player who asked for it!
+
 ## 1.13.0
 ### Features
 

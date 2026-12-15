@@ -83,6 +83,7 @@ For crowd control, you get a timer bar for each mob you Fear, Banish, Polymorph,
 - **Side-effect DoTs**: Fireball, Pyroblast, Frostfire Bolt, Holy Fire, Entangling Roots, and Pounce leave a DoT behind, but you cast them for the hit, the root, or the stun. They stay out of the tracker unless you turn this on, and the change shows right away. Damage to come and DIES still count them. A Mage has no other DoTs, so with it off, a Mage gets no tracker at all.
 - **Show only the DoTs**: turn off the panel frame and the outline to keep just the bars. Thanks to t0ddharris on GitHub for this one.
 - **Nameplate dots** put one dot per DoT above each nameplate, lit while that DoT is on the mob.
+- **Track only the DoTs you want**: each DoT has its own Track checkbox. Damage to come and DIES still count the ones you turn off.
 - You pick each DoT's place in the row and its color.
 - **Smart curse** for Warlocks: a plain click on the Curse slot casts Curse of the Elements. Hold Ctrl for Tongues, Shift for Recklessness, or Ctrl+Shift for Weakness. A letter on the slot shows the best curse for the mob: T for Tongues on a caster, else E or W. It has its own "! Curse" macro and a key binding.
 
