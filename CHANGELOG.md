@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.1
+### Fixes
+
+- The arcs above enemy nameplates, like Frozen, Chilled, and Demonic Brand, show on Platynator's nameplates again. Its latest update made the game refuse them, and you got an error instead. Thanks to Museikage on CurseForge for the report!
+
 ## 1.14.0
 ### Features
 

@@ -247,6 +247,20 @@ local CHILL_LOOK = {width = ARC_WIDTH, height = ARC_HEIGHT,
         end
     end}
 
+-- A frame that may sit on another AddOn's bar. Since 12.1 the game refuses to
+-- anchor a frame to one with the UntrustedLayoutScriptExecution aspect unless it
+-- has it too, and Platynator 563's bars have it (Dyre, 2026-12-29: "Anchoring
+-- disallowed as dependent object would inherit forbidden aspects"). Blizzard's
+-- template gives it; children get it from their parent. The only cost: no
+-- OnSizeChanged script on the frame, its children, or anything anchored to it.
+local LAYOUT_TEMPLATE = "DisableUntrustedLayoutScriptsTemplate"
+
+local function BarFrame()
+    local known = type(C_XMLUtil) == "table" and type(C_XMLUtil.GetTemplateInfo) == "function"
+        and C_XMLUtil.GetTemplateInfo(LAYOUT_TEMPLATE) ~= nil
+    return CreateFrame("Frame", nil, UIParent, known and LAYOUT_TEMPLATE or nil)
+end
+
 -- toolkit: Dyre's Toolkit; store: function() -> the settings ({enabled,
 -- offset, size}), read live; spec: {spells, order, offset, size, look}.
 -- Returns the arcs, else nil and what the client or Toolkit lacks.
@@ -277,7 +291,7 @@ local function CreateArcs(toolkit, store, spec)
     end
 
     local function CreateHolder()
-        local holder = CreateFrame("Frame", nil, UIParent)
+        local holder = BarFrame()
         holder:SetSize(spec.look.width, spec.look.height)
         holder:EnableMouse(false)
         holder.arcs = {}
@@ -393,7 +407,7 @@ local function CreateArcs(toolkit, store, spec)
     local preview
     local function PreviewFrame()
         if not preview then
-            preview = CreateFrame("Frame", nil, UIParent)
+            preview = BarFrame()
             preview:SetSize(spec.look.width, spec.look.height)
             preview:EnableMouse(false)
             preview.arcs = {}

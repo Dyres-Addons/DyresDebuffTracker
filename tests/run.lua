@@ -89,7 +89,16 @@ local function newFrame(state, kind, name, parent, template)
     function frame:SetSize(width, height) self.width, self.height = width, height end
     function frame:GetWidth() return self.width end
     function frame:GetHeight() return self.height end
-    function frame:SetPoint(...) self.point = {...} end
+    -- The client's 12.1 rule: only a frame with the aspect (Blizzard's
+    -- template, or its parent's) may anchor to one that has it.
+    frame.layoutAspect = (template == "DisableUntrustedLayoutScriptsTemplate" or parent and parent.layoutAspect) or nil
+    function frame:SetPoint(...)
+        local relative = select(2, ...)
+        if type(relative) == "table" and relative.layoutAspect and not self.layoutAspect then
+            error("Anchoring disallowed as dependent object would inherit forbidden aspects: UntrustedLayoutScriptExecution", 2)
+        end
+        self.point = {...}
+    end
     function frame:GetNumPoints() return self.point and 1 or 0 end
     function frame:GetPoint() if self.point then return unpack(self.point) end end
     function frame:GetCenter() return 0, 0 end
@@ -239,7 +248,9 @@ local function fixture(options)
         return options.auras and options.auras(unit, index, filter) or nil
     end}
     if options.engine then
-        env.C_XMLUtil = {GetTemplateInfo = function(name) return name == "CustomAuraContainerTemplate" and {} or nil end}
+        env.C_XMLUtil = {GetTemplateInfo = function(name)
+            return (name == "CustomAuraContainerTemplate" or name == "DisableUntrustedLayoutScriptsTemplate") and {} or nil
+        end}
     end
     env.C_NamePlate = {GetNamePlateForUnit = function() return nil end}
     env.C_CombatLog = {GetCurrentEventInfo = function() end,
@@ -2620,6 +2631,21 @@ test("frozen and chilled arcs on Forever: one HARMFUL slot each, a set, nothing 
     local made = #arcs.all
     emit(state, "PLAYER_REGEN_ENABLED")
     equal(#arcs.all, made, "enough holders: none more")
+end)
+
+-- Platynator 563 (Dyre, 2026-12-29).
+test("a plate bar with the game's layout restriction: the arcs still go on it", function()
+    local state = Mage({engine = true})
+    local env = state.env
+    local plate = AddPlate(state, "nameplate1")
+    local bar = env.CreateFrame("StatusBar", nil, plate, "DisableUntrustedLayoutScriptsTemplate")
+    equal(pcall(function() env.CreateFrame("Frame", nil, env.UIParent):SetPoint("LEFT", bar, "RIGHT") end), false,
+        "the client refuses a plain frame")
+    plate.UnitFrame = {healthBar = bar}
+    emit(state, "NAME_PLATE_UNIT_ADDED", "nameplate1")
+    local holder = state.ddt.frostArcs.byUnit.nameplate1
+    equal(holder.point[2], bar, "on the bar")
+    equal(holder.shown, true)
 end)
 
 test("frozen and chilled arcs in /ddt debug: plates, shown, visible, anchors; never an aura", function()

@@ -534,6 +534,13 @@ character knows, at its best rank; none for a spell it does not know.
   dots; predictor), the plate dots' colors and opacity, and the control
   tracker's `SetScale`, `Rebuild`, and `Refresh` (owner claim, clicks, plate
   timers, macros through the out-of-combat path). Nothing needs a reload.
+- Platynator 563 (Dyre, 2026-12-29: "Anchoring disallowed as dependent object
+  would inherit forbidden aspects: UntrustedLayoutScriptExecution"): its bars
+  use Blizzard's DisableUntrustedLayoutScriptsTemplate, and since 12.1 the game
+  lets only frames with that aspect anchor to them. Every frame of ours that
+  anchors to another AddOn's bar is made by `BarFrame` (Frost.lua), which uses
+  the same template where the client has it. Children get it from the parent.
+  Never put an OnSizeChanged script or a BackdropTemplate on them.
 - Demonic Brand pentagram, Warlock only, Forever only (Dyre, via the lead,
   2026-11-21: "Demonic Brand (for Demonology Warlocks): we need to add it.
   It's a debuff on your current target, but it should render like the
