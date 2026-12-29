@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.0
+### Features
+
+- The Winter's Chill chime is a quiet little bell on new installs, instead of the bassoon. It matches the stack sounds in Dyre's Buff Reminders. If you already use Dyre's Debuff Tracker, your sound stays as it is. To switch, open `/ddt` and set **Note set** to **Soft bell**. This needs the latest Dyre's Sounds.
+
 ## 1.14.1
 ### Fixes
 

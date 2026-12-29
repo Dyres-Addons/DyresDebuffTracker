@@ -172,7 +172,7 @@ Needs Dyre's Sounds. The design is Dyre's Buff Reminders 1.9.0's chime (its
 Procs.lua through 1.13.2), moved here.
 
 - [ ] With Dyre's Buff Reminders 1.13.3 or later (or not installed): put
-      Winter's Chill on a mob. Each new stack plays one note: Bassoon 1, 2,
+      Winter's Chill on a mob. Each new stack plays one note of the set (Soft bell on a new install): 1, 2,
       3, 4, then the held high note at 5. A refresh at 5 plays nothing. The
       debuff ending plays nothing. No Lua error.
 - [ ] `/ddt debug`: the `chime` line shows `on=true registered=true
@@ -200,8 +200,8 @@ fixed note"). Not yet seen in client.
 
 - [ ] `/ddt debug`: the `chime` line shows `chime aura on=true
       registered=true sounds=2 deferred=false`.
-- [ ] Put Winter's Chill on your target: note 1 (Bassoon 1) when it goes
-      on, then the 3rd note (Bassoon 3) for each new stack up to 5. A
+- [ ] Put Winter's Chill on your target: note 1 of the set when it goes
+      on, then the 3rd note for each new stack up to 5. A
       refresh at 5, a stack that drops, and the debuff ending play nothing.
       No Lua error.
 - [ ] Your Winter's Chill on a mob that is not your target: no note. Then

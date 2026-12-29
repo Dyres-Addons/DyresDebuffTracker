@@ -3516,18 +3516,24 @@ end)
 local CLEU = "COMBAT_LOG_EVENT_UNFILTERED"
 
 -- Dyre's Sounds: every key it plays, in order; without lacks (a key pattern).
-local function Sounds(state, lacks)
+local function Sounds(state, missing)
+    local function Lacks(key)
+        for _, pattern in ipairs(type(missing) == "table" and missing or {missing}) do
+            if key:find(pattern) then return true end
+        end
+        return false
+    end
     state.played = {}
     local library = {}
     function library.RequireContract(contract) if contract <= 1 then return library end end
     function library.Play(key)
-        if lacks and key:find(lacks) then return false end
+        if Lacks(key) then return false end
         state.played[#state.played + 1] = key
         return true
     end
     -- A file for every key it has (AddAuraSound's sound fields).
     function library.AuraSound(key)
-        if lacks and key:find(lacks) then return nil end
+        if Lacks(key) then return nil end
         return {soundFileName = key .. ".wav"}
     end
     state.env.DyresSounds = library
@@ -3558,18 +3564,18 @@ end
 test("Winter's Chill chime on Classic Era: one note per stack of your own, rising, the held note at 5", function()
     local state = Mage({before = function(st) Sounds(st) end})
     equal(state.ddt.db.wintersChill.chime, true, "on by default, as Dyre's Buff Reminders' was")
-    equal(state.ddt.db.wintersChill.noteSet, "bassoon")
+    equal(state.ddt.db.wintersChill.noteSet, "bell")
     equal(ChimeOn(state), true, "the combat log is registered")
     equal(state.settings.DDT_CHILL_CHIME.name, "Stack chime")
     equal(state.settings.DDT_CHILL_CHIME.default, true)
-    equal(state.settings.DDT_CHILL_NOTESET.default, "bassoon")
+    equal(state.settings.DDT_CHILL_NOTESET.default, "bell")
     assert(state.buttons["Test the stack chime: Test"], "Test chime")
     equal(#state.messages, 0, "nothing said at login")
     Log(state, "SPELL_AURA_APPLIED", "Player-1", 12579, "Winter's Chill")
     for stack = 2, 5 do
         Log(state, "SPELL_AURA_APPLIED_DOSE", "Player-1", 12579, "Winter's Chill", stack)
     end
-    equal(table.concat(state.played, ","), "bassoon1,bassoon2,bassoon3,bassoon4,bassoon8")
+    equal(table.concat(state.played, ","), "softbell1,softbell2,softbell3,softbell4,softbell5")
     -- Nothing for a refresh, a drop, the end, another Mage, or another chill.
     state.played = {}
     Log(state, "SPELL_AURA_REFRESH", "Player-1", 12579, "Winter's Chill")
@@ -3593,10 +3599,10 @@ test("Winter's Chill chime on Classic Era: one note per stack of your own, risin
     state.target = "Creature-0-1"
     -- Classic's log may give the ID as 0: the name counts.
     Log(state, "SPELL_AURA_APPLIED_DOSE", "Player-1", 0, "Winter's Chill", 3)
-    equal(state.played[1], "bassoon3", "by name")
+    equal(state.played[1], "softbell3", "by name")
     -- A count over 5 is the held note.
     Log(state, "SPELL_AURA_APPLIED_DOSE", "Player-1", 12579, "Winter's Chill", 7)
-    equal(state.played[2], "bassoon8")
+    equal(state.played[2], "softbell5")
     -- Sax.
     state.played = {}
     state.settings.DDT_CHILL_NOTESET.set("sax")
@@ -3613,37 +3619,43 @@ test("Winter's Chill chime on Classic Era: one note per stack of your own, risin
     equal(ChimeOn(state), true)
     -- Test chime: stack 1 at once, then 2 to 5 by C_Timer (no OnUpdate).
     state.played, state.timers = {}, {}
-    state.settings.DDT_CHILL_NOTESET.set("bassoon")
+    state.settings.DDT_CHILL_NOTESET.set("bell")
     state.played = {}
     state.buttons["Test the stack chime: Test"]()
-    equal(state.played[1], "bassoon1")
+    equal(state.played[1], "softbell1")
     equal(#state.timers, 4)
     for _, fn in ipairs(state.timers) do fn() end
-    equal(table.concat(state.played, ","), "bassoon1,bassoon2,bassoon3,bassoon4,bassoon8")
+    equal(table.concat(state.played, ","), "softbell1,softbell2,softbell3,softbell4,softbell5")
     -- Reset puts the chime back on, Bassoon.
     state.settings.DDT_CHILL_CHIME.set(false)
     state.settings.DDT_CHILL_NOTESET.set("sax")
     state.buttons["Reset Winter's Chill: Reset"]()
     equal(state.ddt.db.wintersChill.chime, true)
-    equal(state.ddt.db.wintersChill.noteSet, "bassoon")
+    equal(state.ddt.db.wintersChill.noteSet, "bell")
     equal(ChimeOn(state), true, "Reset registers it again")
     -- /ddt debug.
     state.env.SlashCmdList.DYRESDEBUFFTRACKER("debug")
-    equal(state.said("chime on=true registered=true waitsFor=none noteSet=bassoon sounds=yes"), true)
+    equal(state.said("chime on=true registered=true waitsFor=none noteSet=bell sounds=yes"), true)
     equal(state.auraReads, 0, "the chime reads no aura")
 end)
 
 test("Winter's Chill chime: an older Dyre's Sounds plays sax; none plays nothing; repaired; not for others", function()
-    local state = Mage({before = function(st) Sounds(st, "^bassoon") end})
+    local state = Mage({before = function(st) Sounds(st, {"^softbell", "^bassoon"}) end})
     Log(state, "SPELL_AURA_APPLIED", "Player-1", 12579, "Winter's Chill")
-    equal(state.played[1], "sax1", "no bassoon: the sax note of the same number")
+    equal(state.played[1], "sax1", "no bell or bassoon: the sax note of the same number")
+    local noBell = Mage({before = function(st) Sounds(st, "^softbell") end})
+    Log(noBell, "SPELL_AURA_APPLIED", "Player-1", 12579, "Winter's Chill")
+    Log(noBell, "SPELL_AURA_APPLIED_DOSE", "Player-1", 12579, "Winter's Chill", 5)
+    equal(table.concat(noBell.played, ","), "bassoon1,bassoon8", "no bell: the bassoon, its held note at 5")
+    equal(Mage({saved = {wintersChill = {noteSet = "bassoon"}}}).ddt.db.wintersChill.noteSet, "bassoon",
+        "a saved bassoon stays")
     local silent = Mage()
     Log(silent, "SPELL_AURA_APPLIED", "Player-1", 12579, "Winter's Chill")
     equal(silent.buttons["Test the stack chime: Test"](), false)
     contains(silent.messages[#silent.messages], "install Dyre's Sounds")
     local bad = Mage({saved = {wintersChill = {chime = "yes", noteSet = "tuba"}}}).ddt.db.wintersChill
     equal(bad.chime, true)
-    equal(bad.noteSet, "bassoon")
+    equal(bad.noteSet, "bell")
     local off = Mage({saved = {wintersChill = {chime = false, noteSet = "sax"}}})
     equal(off.ddt.db.wintersChill.noteSet, "sax")
     equal(ChimeOn(off), false, "saved off: no combat log")
@@ -3707,7 +3719,7 @@ test("Winter's Chill chime on WoW: Forever: the game's aura sounds on your targe
     equal(ChimeOn(state), false, "no combat log")
     equal(state.ddt.ChillChimeMode(), "aura")
     -- Added: note 1; ApplicationsIncreased: the 3rd note.
-    equal(AuraRegistered(state), "0:bassoon1.wav,1:bassoon3.wav")
+    equal(AuraRegistered(state), "0:softbell1.wav,1:softbell3.wav")
     assert(state.settings.DDT_CHILL_NOTESET, "Note set row")
     assert(state.buttons["Test the stack chime: Test"], "Test chime")
     equal(#state.messages, 0, "nothing said at login")
@@ -3715,7 +3727,7 @@ test("Winter's Chill chime on WoW: Forever: the game's aura sounds on your targe
     state.settings.DDT_CHILL_CHIME.set(false)
     equal(AuraRegistered(state), "", "off: no aura sounds")
     state.settings.DDT_CHILL_CHIME.set(true)
-    equal(AuraRegistered(state), "0:bassoon1.wav,1:bassoon3.wav")
+    equal(AuraRegistered(state), "0:softbell1.wav,1:softbell3.wav")
     -- A note set change registers the set's notes, out of combat.
     state.played = {}
     state.settings.DDT_CHILL_NOTESET.set("sax")
@@ -3723,11 +3735,11 @@ test("Winter's Chill chime on WoW: Forever: the game's aura sounds on your targe
     equal(state.played[1], "sax3", "a new set plays the note you hear most")
     -- In combat it waits for the end of combat.
     state.combat = true
-    state.settings.DDT_CHILL_NOTESET.set("bassoon")
+    state.settings.DDT_CHILL_NOTESET.set("bell")
     equal(AuraRegistered(state), "0:sax1.wav,1:sax3.wav", "in combat: no change yet")
     state.combat = false
     emit(state, "PLAYER_REGEN_ENABLED")
-    equal(AuraRegistered(state), "0:bassoon1.wav,1:bassoon3.wav", "after combat")
+    equal(AuraRegistered(state), "0:softbell1.wav,1:softbell3.wav", "after combat")
     -- Off in combat: removed at once.
     state.combat = true
     state.settings.DDT_CHILL_CHIME.set(false)
@@ -3736,11 +3748,11 @@ test("Winter's Chill chime on WoW: Forever: the game's aura sounds on your targe
     equal(AuraRegistered(state), "", "on in combat: waits")
     state.combat = false
     emit(state, "PLAYER_REGEN_ENABLED")
-    equal(AuraRegistered(state), "0:bassoon1.wav,1:bassoon3.wav")
+    equal(AuraRegistered(state), "0:softbell1.wav,1:softbell3.wav")
     -- An encounter: nothing changes until its end.
     state.encounter = true
     state.settings.DDT_CHILL_CHIME.set(false)
-    equal(AuraRegistered(state), "0:bassoon1.wav,1:bassoon3.wav", "an encounter: waits")
+    equal(AuraRegistered(state), "0:softbell1.wav,1:softbell3.wav", "an encounter: waits")
     state.encounter = false
     emit(state, "ADDON_RESTRICTION_STATE_CHANGED")
     equal(AuraRegistered(state), "", "at the encounter's end")
@@ -3749,19 +3761,21 @@ test("Winter's Chill chime on WoW: Forever: the game's aura sounds on your targe
     state.played, state.timers = {}, {}
     state.buttons["Test the stack chime: Test"]()
     for _, fn in ipairs(state.timers) do fn() end
-    equal(table.concat(state.played, ","), "bassoon1,bassoon3,bassoon3,bassoon3,bassoon3")
+    equal(table.concat(state.played, ","), "softbell1,softbell3,softbell3,softbell3,softbell3")
     -- Reset: on, Bassoon, registered.
     state.settings.DDT_CHILL_NOTESET.set("sax")
     state.buttons["Reset Winter's Chill: Reset"]()
-    equal(AuraRegistered(state), "0:bassoon1.wav,1:bassoon3.wav")
+    equal(AuraRegistered(state), "0:softbell1.wav,1:softbell3.wav")
     state.env.SlashCmdList.DYRESDEBUFFTRACKER("debug")
-    equal(state.said("chime aura on=true registered=true sounds=2 deferred=false noteSet=bassoon library=yes"), true)
+    equal(state.said("chime aura on=true registered=true sounds=2 deferred=false noteSet=bell library=yes"), true)
     equal(state.auraReads, 0, "the chime reads no aura")
 end)
 
 test("Winter's Chill chime on WoW: Forever: older Dyre's Sounds, none, an old Dyre's Buff Reminders", function()
-    local old = Mage({restricted = true, before = function(st) Sounds(st, "^bassoon"); AuraApi(st) end})
-    equal(AuraRegistered(old), "0:sax1.wav,1:sax3.wav", "no bassoon: the sax notes")
+    local old = Mage({restricted = true, before = function(st) Sounds(st, {"^softbell", "^bassoon"}); AuraApi(st) end})
+    equal(AuraRegistered(old), "0:sax1.wav,1:sax3.wav", "no bell or bassoon: the sax notes")
+    local noBell = Mage({restricted = true, before = function(st) Sounds(st, "^softbell"); AuraApi(st) end})
+    equal(AuraRegistered(noBell), "0:bassoon1.wav,1:bassoon3.wav", "no bell: the bassoon notes")
     local none = Mage({restricted = true, before = function(st) AuraApi(st) end})
     equal(AuraRegistered(none), "", "no Dyre's Sounds: nothing registered")
     -- Dyre's Buff Reminders never chimed without the log: no wait, no line.
@@ -3769,7 +3783,7 @@ test("Winter's Chill chime on WoW: Forever: older Dyre's Sounds, none, an old Dy
         Sounds(st)
         AuraApi(st)
     end})
-    equal(AuraRegistered(dbr), "0:bassoon1.wav,1:bassoon3.wav")
+    equal(AuraRegistered(dbr), "0:softbell1.wav,1:softbell3.wav")
     equal(#dbr.messages, 0)
     -- Saved off: nothing registered at login.
     local off = Mage({restricted = true, saved = {wintersChill = {chime = false}}, before = function(st)
@@ -3864,10 +3878,10 @@ test("Winter's Chill chime: Dyre's Buff Reminders' settings come over once, from
     -- DBR's rules: only false is off; an unknown set is not copied.
     local loose = Login({wintersChill = {enabled = "maybe", noteSet = "full"}}, "1.14.0")
     equal(loose.ddt.db.wintersChill.chime, true)
-    equal(loose.ddt.db.wintersChill.noteSet, "bassoon")
+    equal(loose.ddt.db.wintersChill.noteSet, "bell")
     -- Once: a saved flag means DBR's values are not read again.
     local again = Login({wintersChill = {enabled = false, noteSet = "sax"}}, "1.13.3",
-        {chimeImported = true, wintersChill = {chime = true, noteSet = "bassoon"}})
+        {chimeImported = true, wintersChill = {chime = true, noteSet = "bell"}})
     equal(again.ddt.db.wintersChill.chime, true, "not copied twice")
     equal(#again.messages, 0)
     -- No table (DBR never had the chime): done, quietly.
@@ -3919,7 +3933,7 @@ test("Winter's Chill talent: known by any rank; not known: no arc, no chime, row
     for _, rank in ipairs({11180, 28592, 28593, 28594, 28595}) do
         local state = Mage({engine = true, restricted = true, talents = {[rank] = true}, before = Plain})
         assert(ChillPlate(state), "rank " .. rank .. ": the arc")
-        equal(AuraRegistered(state), "0:bassoon1.wav,1:bassoon3.wav", "rank " .. rank .. ": the chime")
+        equal(AuraRegistered(state), "0:softbell1.wav,1:softbell3.wav", "rank " .. rank .. ": the chime")
     end
     local state = Mage({engine = true, restricted = true, talents = {}, before = Plain})
     equal(ChillPlate(state), nil, "no talent: no arc")
@@ -3950,7 +3964,7 @@ test("Winter's Chill talent: learned and removed out of combat apply at once; in
     talents[28595] = true
     emit(state, "SPELLS_CHANGED")
     assert(state.ddt.chillArcs.byUnit.nameplate1, "learned: the arc at once")
-    equal(AuraRegistered(state), "0:bassoon1.wav,1:bassoon3.wav", "learned: the chime")
+    equal(AuraRegistered(state), "0:softbell1.wav,1:softbell3.wav", "learned: the chime")
     equal(state.settings.DDT_CHILL.initializer.modify(), true, "rows active")
     talents[28595] = nil
     emit(state, "CHARACTER_POINTS_CHANGED")
@@ -3966,7 +3980,7 @@ test("Winter's Chill talent: learned and removed out of combat apply at once; in
     emit(state, "PLAYER_REGEN_ENABLED")
     equal(state.ddt.ChillTalentText(), "known")
     assert(state.ddt.chillArcs.byUnit.nameplate1, "after combat: the arc")
-    equal(AuraRegistered(state), "0:bassoon1.wav,1:bassoon3.wav", "after combat: the chime")
+    equal(AuraRegistered(state), "0:softbell1.wav,1:softbell3.wav", "after combat: the chime")
 end)
 
 test("Winter's Chill talent: a Forever ID found by name; no API at all shows it, as before", function()

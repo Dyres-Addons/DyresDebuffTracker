@@ -36,12 +36,18 @@ local _, DDT = ...
 -- While Dyre's Buff Reminders older than 1.13.3 is loaded, it still plays
 -- its own chime, so this one waits (no log, no sound): no double chime.
 
+-- bell: Dyre, 2026-12-29, the default for new installs, as Dyre's Buff
+-- Reminders' stack sounds; a saved set stays.
 DDT.CHILL_CHIME_SETS = {
+    bell = {label = "Soft bell", notes = {"softbell1", "softbell2", "softbell3", "softbell4"}, full = "softbell5"},
     bassoon = {label = "Bassoon", notes = {"bassoon1", "bassoon2", "bassoon3", "bassoon4"}, full = "bassoon8"},
     sax = {label = "Sax", notes = {"sax1", "sax2", "sax3", "sax4"}, full = "sax8"},
 }
-DDT.CHILL_CHIME_ORDER = {"bassoon", "sax"}
-DDT.CHILL_CHIME_DEFAULT = "bassoon"
+DDT.CHILL_CHIME_ORDER = {"bell", "bassoon", "sax"}
+DDT.CHILL_CHIME_DEFAULT = "bell"
+-- A Dyre's Sounds without the soft bell plays the bassoon's notes.
+DDT.CHILL_CHIME_BELL_FALLBACK = {softbell1 = "bassoon1", softbell2 = "bassoon2", softbell3 = "bassoon3",
+    softbell4 = "bassoon4", softbell5 = "bassoon8"}
 -- Dyre's Sounds older than 1.4.0 has no bassoon: the sax note of the same number.
 DDT.CHILL_CHIME_FALLBACK = {pattern = "^bassoon(%d)$", prefix = "sax"}
 -- Dyre's Buff Reminders' release that hands the chime over.
@@ -58,7 +64,7 @@ local SOUNDS_CONTRACT = 1
 local chime = {events = CreateFrame("Frame"), registered = false, handles = {}, deferred = false}
 DDT.chillChime = chime
 
--- A note set's key when it is one (bassoon or sax), else nil.
+-- A note set's key when it is one, else nil.
 function DDT.ChillChimeSet(key)
     return type(key) == "string" and DDT.CHILL_CHIME_SETS[key] and key or nil
 end
@@ -140,6 +146,10 @@ function DDT.PlayChillNote(key, speech)
     if library.Play(key, speech) then
         return true
     end
+    local bassoon = DDT.CHILL_CHIME_BELL_FALLBACK[key]
+    if bassoon then
+        return DDT.PlayChillNote(bassoon, speech)
+    end
     local number = key:match(DDT.CHILL_CHIME_FALLBACK.pattern)
     return number ~= nil and library.Play(DDT.CHILL_CHIME_FALLBACK.prefix .. number, speech) == true
 end
@@ -207,6 +217,10 @@ end
 -- the sax note of the same number.
 local function AuraFile(library, key)
     local sound = library.AuraSound(key)
+    if not sound and DDT.CHILL_CHIME_BELL_FALLBACK[key] then
+        key = DDT.CHILL_CHIME_BELL_FALLBACK[key]
+        sound = library.AuraSound(key)
+    end
     local number = not sound and key:match(DDT.CHILL_CHIME_FALLBACK.pattern)
     if number then
         sound = library.AuraSound(DDT.CHILL_CHIME_FALLBACK.prefix .. number)

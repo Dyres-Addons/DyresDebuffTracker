@@ -152,7 +152,7 @@ over, your bar's settings are copied here once.
   Height. Press it again, change target, or log out to end it.
 - On Classic Era the segments count stacks with Dyre's Toolkit 2.11.0 or
   later; with an older Toolkit only the first segment turns white.
-- **Stack chime**, with **Note set** (Bassoon or Sax) and **Test the stack chime**.
+- **Stack chime**, with **Note set** (Soft bell, Bassoon, or Sax) and **Test the stack chime**.
   On by default; it needs Dyre's Sounds.
   - Classic Era: a note as each stack goes on, rising from 1 to 4, and a
     held high note at 5. Only your own Winter's Chill on your target

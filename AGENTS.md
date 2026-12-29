@@ -669,8 +669,9 @@ character knows, at its best rank; none for a spell it does not know.
   `UnitGUID("target")`; Dyre, 2026-11-23: "Just like Rogue combo points, if
   we do chimes, it should only be for the player's primary target"), ID 12579 or the spell's name (Classic's log
   gave ID 0); notes 1-4 rise, 5 is the set's held note
-  (`DDT.CHILL_CHIME_SETS` bassoon/sax from Dyre's Sounds, sax fallback for
-  a Dyre's Sounds without bassoon). Paths (`DDT.ChillChimeMode()`, API
+  (`DDT.CHILL_CHIME_SETS` bell/bassoon/sax from Dyre's Sounds; missing: the
+  bassoon for the bell, then the sax; the bell is the default since
+  2026-12-29, for new installs only). Paths (`DDT.ChillChimeMode()`, API
   gates only, a Mage): "log" where the Toolkit's `CombatLogUsable()` is
   true (Classic Era); else "aura" where `C_UnitAuras.AddAuraSound` and
   `RemoveAuraSound` exist (Forever; DDT 1.7.0, Dyre via the lead,
@@ -693,7 +694,7 @@ character knows, at its best rank; none for a spell it does not know.
   while `db.wintersChill.chime` is on and DBR is not loaded at a version
   older than 1.13.3 (or unreadable): then one login line ("The Winter's
   Chill chime waits") and no second chime (lead's answer 4).
-  `db.wintersChill.chime` (true) and `noteSet` ("bassoon"), in SanitizeDB
+  `db.wintersChill.chime` (true) and `noteSet` ("bell"), in SanitizeDB
   and the profile. Rows (only where the chime is usable): "Stack chime",
   "Note set" (a pick plays its held note), "Test chime" (1 at once, 2-5 by
   C_Timer, 0.3 s apart); Reset Winter's Chill resets them too. `/ddt debug`
@@ -702,7 +703,7 @@ character knows, at its best rank; none for a spell it does not know.
   profile; a profile copy sets it), Mage only, from
   `DyresBuffRemindersDB.wintersChill` = {enabled, noteSet} (per character,
   DBR's TOC; DBR 1.13.3 keeps it as saved for one release), read only,
-  DBR's rules (`enabled ~= false`; noteSet only bassoon or sax); waits
+  DBR's rules (`enabled ~= false`; noteSet only one of the sets); waits
   while DBR older than 1.13.3 is loaded; DBR not loaded: done. TOC
   `## OptionalDeps: DyresToolkit, DyresSounds` (load order only).
 - Frozen and chilled arcs, Mage only (Dyre, 2026-11-18: "a frozen/icy arc
